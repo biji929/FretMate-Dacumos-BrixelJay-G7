@@ -1,8 +1,8 @@
 {% extends 'auth_base.html' %}
 {% block page_title %}Sign In{% endblock %}
-{% block card_width %}max-w-[500px]{% endblock %}
 
 {% block auth_content %}
+<div>
 <!-- ================= TOP SEGMENTED TAB SWITCHER ================= -->
 <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-black/70 border border-zinc-800/90 mb-7" role="tablist" aria-label="Authentication mode">
     <span role="tab"
@@ -153,7 +153,10 @@
     </form>
 </div>
 
-<div class="relative flex items-center justify-center my-5">
+</div>
+
+<div class="pt-4">
+<div class="relative flex items-center justify-center my-4">
     <div class="border-t border-zinc-800 w-full"></div>
     <span class="absolute bg-[#0b0b0e] px-3 text-xs text-zinc-500 font-semibold">OR</span>
 </div>
@@ -165,6 +168,7 @@
         Continue as Guest
     </button>
 </form>
+</div>
 
 <script>
     (function () {
