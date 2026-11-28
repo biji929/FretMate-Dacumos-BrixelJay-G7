@@ -4,11 +4,14 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from .models import UserProfile
 
 class RegistrationForm(UserCreationForm):
-    email = forms.EmailField(required=True, label="Email Address")
+    email = forms.EmailField(required=True, label="Email address")
     role = forms.ChoiceField(
-        choices=UserProfile.ROLE_CHOICES,
+        choices=[
+            (UserProfile.ROLE_GUITARIST, 'Student / Guitarist — Practice logs, fretboard & goals'),
+            (UserProfile.ROLE_INSTRUCTOR, 'Instructor — Monitor student progress & repertoire'),
+        ],
         initial=UserProfile.ROLE_GUITARIST,
-        label="Account Role",
+        label="Account Type",
         help_text="Choose 'Guitarist' to practice & log sessions, or 'Instructor' to curate songs & oversee students."
     )
 
@@ -18,11 +21,20 @@ class RegistrationForm(UserCreationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        placeholders = {
+            'username': 'e.g. carlosguitar',
+            'email': 'you@example.com',
+            'password1': 'Create password',
+            'password2': 'Re-enter password',
+        }
         for name, field in self.fields.items():
             field.help_text = None
-            field.widget.attrs.update({
-                'class': 'w-full bg-gray-50 dark:bg-gray-700/60 border border-gray-300 dark:border-gray-600 rounded-lg p-2.5 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm'
-            })
+            attrs = {
+                'class': 'auth-input w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white placeholder-zinc-500 outline-none'
+            }
+            if name in placeholders:
+                attrs['placeholder'] = placeholders[name]
+            field.widget.attrs.update(attrs)
 
     def clean_email(self):
         email = self.cleaned_data.get('email', '').strip().lower()
@@ -120,12 +132,19 @@ class StyledAuthenticationForm(AuthenticationForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        placeholders = {
+            'username': 'Enter your username',
+            'password': 'Enter your password',
+        }
         for name, field in self.fields.items():
             if name == 'login_role':
                 continue
-            field.widget.attrs.update({
-                'class': 'w-full bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-2.5 text-base sm:text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-rose-500'
-            })
+            attrs = {
+                'class': 'auth-input w-full rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-white placeholder-zinc-500 outline-none'
+            }
+            if name in placeholders:
+                attrs['placeholder'] = placeholders[name]
+            field.widget.attrs.update(attrs)
 
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
