@@ -43,38 +43,89 @@
             outline: 2px solid #f43f5e !important;
             outline-offset: 2px !important;
         }
+        /* Unified Red & Black Auth Inputs */
+        .auth-input,
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 0.68rem 0.9rem;
+            background: rgba(15, 15, 19, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 0.75rem;
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+        }
+        @media (min-width: 640px) {
+            .auth-input,
+            input[type="text"],
+            input[type="password"],
+            input[type="email"],
+            select {
+                font-size: 0.9rem;
+            }
+        }
+        .auth-input:hover,
+        input[type="text"]:hover,
+        input[type="password"]:hover,
+        input[type="email"]:hover,
+        select:hover {
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+        .auth-input:focus,
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        input[type="email"]:focus,
+        select:focus {
+            border-color: #e11d48;
+            box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.28);
+            background: rgba(20, 14, 18, 0.96);
+        }
+        select option {
+            background: #121216;
+            color: #ffffff;
+        }
+        input::placeholder { color: #71717a; }
         /* Reserve right space for password visibility eye button */
         .password-input-wrap input {
             padding-right: 2.85rem !important;
         }
-        /* Keep browser autofilled inputs dark and readable */
+        /* Keep browser autofilled inputs dark obsidian with subtle crimson border */
         input:-webkit-autofill,
         input:-webkit-autofill:hover,
         input:-webkit-autofill:focus {
-            -webkit-box-shadow: 0 0 0 1000px #1e1e24 inset !important;
+            -webkit-box-shadow: 0 0 0 1000px #141216 inset !important;
             -webkit-text-fill-color: #ffffff !important;
             caret-color: #ffffff !important;
+            border-color: rgba(225, 29, 72, 0.55) !important;
             transition: background-color 5000s ease-in-out 0s;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .auth-input, input, select, button, a {
+                transition: none !important;
+            }
         }
     </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-zinc-950 via-zinc-900 to-rose-950 text-zinc-100 flex items-center justify-center px-4 antialiased selection:bg-rose-600 selection:text-white">
+<body class="min-h-screen bg-[#070709] bg-gradient-to-br from-[#070709] via-[#0d090b] to-[#1a080d] text-zinc-100 flex items-center justify-center px-4 antialiased selection:bg-rose-600 selection:text-white">
 
-    <!-- Decorative Electric Crimson & Obsidian atmospheric stage glows -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none">
-        <div class="absolute -top-32 -left-32 w-96 h-96 bg-rose-600/20 rounded-full blur-3xl"></div>
-        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-red-600/15 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-rose-950/40 rounded-full blur-2xl"></div>
+    <!-- Decorative Electric Crimson & Obsidian atmospheric glows -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div class="absolute -top-36 -left-32 w-[460px] h-[460px] bg-rose-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-36 -right-32 w-[460px] h-[460px] bg-red-700/15 rounded-full blur-3xl"></div>
     </div>
 
-    <div class="relative z-10 w-full max-w-md py-8">
+    <div class="relative z-10 w-full {% block card_width %}max-w-[520px]{% endblock %} py-8">
         <!-- Logo / Brand -->
-        <div class="text-center mb-8">
-            <a href="{% url 'home' %}" class="inline-flex items-center justify-center mb-4 rounded-2xl shadow-xl shadow-rose-600/30 hover:shadow-rose-500/50 transition-shadow duration-200" title="Return to Landing Page">
-                <img src="{% static 'images/logo.svg' %}" alt="FretMate logo" width="56" height="56" class="w-14 h-14 rounded-2xl">
+        <div class="text-center mb-6">
+            <a href="{% url 'home' %}" class="inline-flex items-center justify-center mb-3 rounded-2xl shadow-xl shadow-rose-600/30 hover:shadow-rose-500/50 transition-shadow duration-200" title="Return to Landing Page">
+                <img src="{% static 'images/logo.svg' %}" alt="FretMate logo" width="52" height="52" class="w-13 h-13 rounded-2xl">
             </a>
-            <h1 class="text-3xl font-black tracking-tight text-white">FretMate</h1>
-            <p class="text-zinc-400 text-sm mt-1">Your Guitar Practice Companion</p>
+            <h1 class="text-2xl font-black tracking-tight text-white">FretMate</h1>
+            <p class="text-zinc-400 text-xs mt-0.5">Your Guitar Practice Companion</p>
         </div>
 
         <!-- Messages -->
@@ -86,14 +137,14 @@
                         {% elif message.tags == 'error' %} bg-rose-500/20 border-rose-500/40 text-rose-200
                         {% else %} bg-rose-500/15 border-rose-500/30 text-rose-200 {% endif %}">
                         <span>{{ message }}</span>
-                        <button type="button" onclick="this.parentElement.remove()" class="text-xs opacity-60 hover:opacity-100 font-bold ml-2 cursor-pointer">✕</button>
+                        <button type="button" onclick="this.parentElement.remove()" class="text-xs opacity-60 hover:opacity-100 font-bold ml-2 cursor-pointer" aria-label="Dismiss message">✕</button>
                     </div>
                 {% endfor %}
             </div>
         {% endif %}
 
         <!-- Card -->
-        <div class="bg-zinc-900/90 backdrop-blur-md border border-zinc-800 rounded-3xl p-7 sm:p-8 shadow-2xl">
+        <div class="bg-[#0b0b0e]/95 backdrop-blur-md border border-zinc-800/90 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/70">
             {% block auth_content %}{% endblock %}
         </div>
 
