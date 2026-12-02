@@ -1,5 +1,8 @@
+from urllib.parse import urlparse
 from django import forms
+from django.db import transaction
 from .models import Tab, Chord
+
 
 class SongForm(forms.ModelForm):
     class Meta:
@@ -61,3 +64,52 @@ class SongForm(forms.ModelForm):
         self.fields['key'].required = False
         self.fields['youtube_url'].required = False
         self.fields['audio_url'].required = False
+
+    def clean_title(self):
+        title = (self.cleaned_data.get('title') or '').strip()
+        if not title:
+            raise forms.ValidationError("Song title is required.")
+        return title
+
+    def clean_artist(self):
+        artist = (self.cleaned_data.get('artist') or '').strip()
+        if not artist:
+            raise forms.ValidationError("Artist name is required.")
+        return artist
+
+    def clean_content(self):
+        content = (self.cleaned_data.get('content') or '').strip()
+        if not content:
+            raise forms.ValidationError("Song tablature or chord sheet content is required.")
+        if len(content) > 20000:
+            raise forms.ValidationError("Tab content cannot exceed 20,000 characters.")
+        return content
+
+    def clean_youtube_url(self):
+        url = (self.cleaned_data.get('youtube_url') or '').strip()
+        if not url:
+            return ''
+        parsed = urlparse(url)
+        host = (parsed.hostname or '').lower()
+        allowed_hosts = {'youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'www.youtube-nocookie.com'}
+        if parsed.scheme not in ('http', 'https') or host not in allowed_hosts:
+            raise forms.ValidationError("Please enter a valid YouTube link (youtube.com or youtu.be).")
+        return url
+
+    def clean(self):
+        cleaned_data = super().clean()
+        title = cleaned_data.get('title')
+        artist = cleaned_data.get('artist')
+        if title and artist:
+            dup_qs = Tab.objects.filter(title__iexact=title, artist__iexact=artist)
+            if self.instance.pk:
+                dup_qs = dup_qs.exclude(pk=self.instance.pk)
+            if dup_qs.exists():
+                raise forms.ValidationError(f'"{title}" by {artist} already exists in the Song Library.')
+        return cleaned_data
+
+    def save(self, commit=True):
+        if not commit:
+            return super().save(commit=False)
+        with transaction.atomic():
+            return super().save(commit=True)
