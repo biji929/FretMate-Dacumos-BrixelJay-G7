@@ -6,7 +6,8 @@
 **Section:** G7  
 **Academic Year:** 2026–2027  
 **Official Repository:** [https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7)  
-**Deliverables Document:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf)  
+**PD2 Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf)  
+**PD3 Hardening Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf)  
 
 ---
 
@@ -99,11 +100,17 @@ python manage.py migrate
 python manage.py seed_data
 ```
 
-### 5. Run Automated Tests
+### 5. Run Automated Tests (PD3 Hardening Suite)
+Run the full Django test suite (`dashboard/tests.py`) to verify validation rules, role-based access control, cross-user data isolation, CSRF/POST-only enforcement, database constraints, custom 404/500 pages, and guest account cleanup:
 ```powershell
+.\venv\Scripts\activate
 python manage.py test
 ```
-*Expected: 22 of 22 tests pass successfully.*
+For verbose per-test output:
+```powershell
+python manage.py test -v 2
+```
+*Expected: 43 of 43 tests pass successfully (`Ran 43 tests ... OK`).*
 
 ### 6. Start Development Server
 ```powershell
@@ -118,7 +125,7 @@ Visit: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 In strict accordance with academic specifications:
 - `main`: Stable release branch. Direct commits prohibited.
 - `develop`: Integration branch created from `main`.
-- `feature/<name>`: Dedicated feature branches branched from `develop` and merged via Pull Requests. Merged branches are preserved.
+- `feature/<name>`, `fix/<issue>`, `hardening/<area>`, `test/<area>`: Dedicated work branches created from `develop` and merged via Pull Requests. Merged branches are preserved.
 
 | Branch Name | Base Branch | Target Branch | Pull Request / Objective |
 | :--- | :--- | :--- | :--- |
@@ -130,8 +137,12 @@ In strict accordance with academic specifications:
 | `feature/role-first-signin` | `develop` | `develop` | Two-step Student / Instructor Sign In with backend role-match verification. |
 | `feature/fretmate-brand-logo` | `develop` | `develop` | Minimalist guitar-pick FretMate SVG logo & favicon across all layouts. |
 | `feature/pd2-test-accounts-and-docs` | `develop` | `develop` | **PR #1:** Seed official evaluation test accounts (`guitarist_user` / `instructor_user`) and update README. |
-| `feature/pd2-completion-report-final` | `develop` | `develop` | **PR #2:** Official PD2 completion report PDF (matching course template with screenshots & PR links). |
-| `develop` | `main` | `main` | **PR #3:** Final Project Development 2 increment release into production `main`. |
+| `feature/pd2-completion-report-final` | `develop` | `develop` | **PR #2/#3:** Official PD2 completion report PDF (matching course template with screenshots & PR links). |
+| `develop` | `main` | `main` | **PR #4:** Final Project Development 2 increment release into production `main`. |
+| `fix/iss-02-guest-cleanup-and-config` | `develop` | `develop` | **PR #5 (PD3):** Resolve PD2 ISS-01/ISS-02, harden `.env`/Supabase pooler settings, and add custom 404/500/403 pages. |
+| `hardening/validation-and-data-integrity` | `develop` | `develop` | **PR #6 (PD3):** Server-side validation, 1,440-min daily cap, DB `CheckConstraint`/`UniqueConstraint`/`PROTECT`, `transaction.atomic()`, XSS-safe logger UI. |
+| `hardening/access-control-and-security` | `develop` | `develop` | **PR #7 (PD3):** View-level `@role_required`, POST-only logout + guest cleanup, PRG, CSV formula sanitization, and `json_script` replacing `|safe`. |
+| `test/pd3-hardening-tests` | `develop` | `develop` | **PR #8 (PD3):** Automated PD3 hardening test suite (43 tests), README test guide, and PD3 Hardening Report PDF. |
 
 ---
 
@@ -143,11 +154,14 @@ FretMate/
 │   ├── models.py                  # UserProfile, Chord, Tab, PracticeSession, UserChordProgress
 │   ├── views.py                   # Role dashboards, auth flows, CRUD endpoints, CSV export
 │   ├── forms.py                   # RegistrationForm, UserProfileUpdateForm, PracticeSessionForm
+│   ├── error_views.py             # Custom 404, 500, and 403 handlers
 │   ├── urls.py                    # Application routing
 │   ├── admin.py                   # Model registration with filters
-│   └── tests.py                   # 22 automated unit tests (100% pass)
+│   └── tests.py                   # 43 automated unit & hardening tests (100% pass)
 │
 ├── docs/                          # Course deliverables
+│   ├── FretMate-Dacumos-BrixelJay-G7-PD3.pdf # Official PD3 Hardening Report PDF
+│   ├── PD3_Report.md              # Markdown source of PD3 Hardening Report
 │   ├── FretMate-Dacumos-BrixelJay-G7-PD2.pdf # Official PD2 completion report PDF
 │   └── PD2_Report.md              # Markdown version of PD2 report
 │
@@ -178,5 +192,5 @@ FretMate/
 
 ## 📜 Submission Details
 - **Repository:** `https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7`
-- **Report Document:** `docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf`
-- **Submission Form:** [https://forms.gle/5EjRcvs4yFKRRt1e6](https://forms.gle/5EjRcvs4yFKRRt1e6)
+- **PD3 Report Document:** `docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf`
+- **PD3 Submission Form:** [https://forms.gle/gWaTzyixjsApoS2LA](https://forms.gle/gWaTzyixjsApoS2LA)
