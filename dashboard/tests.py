@@ -1,7 +1,17 @@
-from django.test import TestCase, Client
+from datetime import timedelta
+
+from django.test import TestCase, Client, override_settings
 from django.contrib.auth.models import User
-from .models import PracticeSession, Chord, UserProfile, Tab, UserChordProgress
+from django.core.management import call_command
+from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError
+from django.http import HttpRequest
 from django.urls import reverse
+from django.utils import timezone
+
+from .error_views import custom_500
+from .models import PracticeSession, Chord, UserProfile, Tab, UserChordProgress
+
 
 class FretMateTests(TestCase):
     def setUp(self):
@@ -15,11 +25,15 @@ class FretMateTests(TestCase):
         self.assertEqual(response.status_code, 302)
 
     def test_logger_ajax(self):
-        response = self.client.post(reverse('logger'), {
-            'duration_minutes': 30,
-            'focus_area': 'Chords',
-            'notes': 'test notes'
-        })
+        response = self.client.post(
+            reverse('logger'),
+            {
+                'duration_minutes': 30,
+                'focus_area': 'Chords',
+                'notes': 'test notes'
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
         self.assertEqual(response.status_code, 201)
         self.assertTrue(PracticeSession.objects.filter(user=self.user).exists())
 
@@ -353,6 +367,363 @@ class FretMateTests(TestCase):
             'login_role': UserProfile.ROLE_INSTRUCTOR,
         })
         self.assertEqual(ok_instructor.status_code, 302)
+
+
+class PD3HardeningTests(TestCase):
+    """Comprehensive PD3 Hardening tests for Practice Logger & Standard Features."""
+
+    def setUp(self):
+        self.guitarist = User.objects.create_user(
+            username='hardened_guitarist',
+            email='hardened_guitarist@fretmate.test',
+            password='StrongPassword123!',
+        )
+        self.guitarist.profile.role = UserProfile.ROLE_GUITARIST
+        self.guitarist.profile.save()
+
+        self.other_guitarist = User.objects.create_user(
+            username='other_guitarist',
+            email='other_guitarist@fretmate.test',
+            password='StrongPassword123!',
+        )
+        self.other_guitarist.profile.role = UserProfile.ROLE_GUITARIST
+        self.other_guitarist.profile.save()
+
+        self.instructor = User.objects.create_user(
+            username='hardened_instructor',
+            email='hardened_instructor@fretmate.test',
+            password='StrongPassword123!',
+        )
+        self.instructor.profile.role = UserProfile.ROLE_INSTRUCTOR
+        self.instructor.profile.save()
+
+        self.client = Client()
+        self.client.login(username='hardened_guitarist', password='StrongPassword123!')
+
+    # --- 1. Core Feature Validation & Business Rules ---
+
+    def test_core_logger_valid_input_ajax(self):
+        res = self.client.post(
+            reverse('logger'),
+            {'duration_minutes': 45, 'focus_area': 'Scales', 'notes': 'C major scale boxes'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res.status_code, 201)
+        data = res.json()
+        self.assertEqual(data['status'], 'success')
+        self.assertEqual(data['session']['duration_minutes'], 45)
+        self.assertTrue(
+            PracticeSession.objects.filter(
+                user=self.guitarist, duration_minutes=45, focus_area='Scales'
+            ).exists()
+        )
+
+    def test_core_logger_non_ajax_post_redirects_prg(self):
+        res = self.client.post(
+            reverse('logger'),
+            {'duration_minutes': 20, 'focus_area': 'Chords', 'notes': 'Standard POST PRG test'},
+        )
+        self.assertRedirects(res, reverse('logger'))
+        self.assertTrue(PracticeSession.objects.filter(user=self.guitarist, notes='Standard POST PRG test').exists())
+
+    def test_core_logger_invalid_duration_rejected(self):
+        for bad_minutes in (0, -15, 601):
+            res = self.client.post(
+                reverse('logger'),
+                {'duration_minutes': bad_minutes, 'focus_area': 'Chords', 'notes': 'Invalid duration'},
+                HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+            )
+            self.assertEqual(res.status_code, 400)
+            data = res.json()
+            self.assertEqual(data['status'], 'error')
+            self.assertIn('duration_minutes', data['errors'])
+        self.assertEqual(PracticeSession.objects.filter(user=self.guitarist).count(), 0)
+
+    def test_core_logger_invalid_focus_area_and_long_notes_rejected(self):
+        res = self.client.post(
+            reverse('logger'),
+            {'duration_minutes': 30, 'focus_area': 'InvalidCategory', 'notes': 'x' * 501},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res.status_code, 400)
+        data = res.json()
+        self.assertIn('focus_area', data['errors'])
+        self.assertIn('notes', data['errors'])
+        self.assertEqual(PracticeSession.objects.filter(user=self.guitarist).count(), 0)
+
+    def test_core_logger_daily_limit_business_rule_enforced(self):
+        # Log 2 sessions totaling 1200 minutes today (limit is 1440 minutes/day)
+        PracticeSession.objects.create(user=self.guitarist, duration_minutes=600, focus_area='Chords')
+        PracticeSession.objects.create(user=self.guitarist, duration_minutes=600, focus_area='Songs')
+
+        # 241 more minutes exceeds 1440/day and must be rejected server-side
+        over_res = self.client.post(
+            reverse('logger'),
+            {'duration_minutes': 241, 'focus_area': 'Rhythm', 'notes': 'Too much for one day'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(over_res.status_code, 400)
+        self.assertIn('__all__', over_res.json()['errors'])
+        self.assertEqual(PracticeSession.objects.filter(user=self.guitarist).count(), 2)
+
+        # Exactly 240 more minutes brings total to 1440 and succeeds
+        ok_res = self.client.post(
+            reverse('logger'),
+            {'duration_minutes': 240, 'focus_area': 'Rhythm', 'notes': 'Exactly daily cap'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(ok_res.status_code, 201)
+        self.assertEqual(PracticeSession.objects.filter(user=self.guitarist).count(), 3)
+
+    def test_core_update_invalid_input_rejected_and_data_preserved(self):
+        session = PracticeSession.objects.create(
+            user=self.guitarist, duration_minutes=30, focus_area='Chords', notes='Original notes'
+        )
+        res = self.client.post(
+            reverse('update_practice_session', kwargs={'session_id': session.id}),
+            {'duration_minutes': 0, 'focus_area': 'Chords', 'notes': 'Should not save'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('duration_minutes', res.json()['errors'])
+        session.refresh_from_db()
+        self.assertEqual(session.duration_minutes, 30)
+        self.assertEqual(session.notes, 'Original notes')
+
+    def test_invalid_session_id_returns_404(self):
+        for route_name in ('get_practice_session', 'update_practice_session', 'delete_practice_session'):
+            url = reverse(route_name, kwargs={'session_id': 999999})
+            res = self.client.get(url) if route_name == 'get_practice_session' else self.client.post(url)
+            self.assertEqual(res.status_code, 404)
+
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=['testserver', 'localhost', '127.0.0.1'])
+    def test_custom_404_and_500_pages_rendered(self):
+        res_404 = self.client.get('/this-route-does-not-exist-pd3/')
+        self.assertEqual(res_404.status_code, 404)
+        self.assertTemplateUsed(res_404, '404.html')
+        self.assertContains(res_404, 'Off the Fretboard', status_code=404)
+
+        req = HttpRequest()
+        req.method = 'GET'
+        res_500 = custom_500(req)
+        self.assertEqual(res_500.status_code, 500)
+        self.assertIn(b'Something Went Out of Tune', res_500.content)
+
+    # --- 2. Security, Auth, RBAC, Isolation, POST-only, CSRF ---
+
+    def test_core_feature_views_require_login(self):
+        session = PracticeSession.objects.create(user=self.guitarist, duration_minutes=20, focus_area='Chords')
+        self.client.logout()
+
+        protected = [
+            ('GET', reverse('logger')),
+            ('POST', reverse('logger')),
+            ('GET', reverse('get_practice_session', kwargs={'session_id': session.id})),
+            ('POST', reverse('update_practice_session', kwargs={'session_id': session.id})),
+            ('POST', reverse('delete_practice_session', kwargs={'session_id': session.id})),
+            ('GET', reverse('export_practice_csv')),
+            ('GET', reverse('profile')),
+        ]
+        for method, url in protected:
+            res = self.client.get(url) if method == 'GET' else self.client.post(url, {})
+            self.assertEqual(res.status_code, 302)
+            self.assertIn(reverse('login'), res.url)
+
+    def test_core_logger_routes_block_instructor_role(self):
+        session = PracticeSession.objects.create(user=self.guitarist, duration_minutes=20, focus_area='Chords')
+        self.client.logout()
+        self.client.login(username='hardened_instructor', password='StrongPassword123!')
+
+        # Page navigation redirects back to Instructor Dashboard
+        res_page = self.client.get(reverse('logger'))
+        self.assertRedirects(res_page, reverse('dashboard_instructor'))
+
+        # AJAX access returns HTTP 403 Forbidden
+        res_ajax = self.client.post(
+            reverse('logger'),
+            {'duration_minutes': 15, 'focus_area': 'Chords'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res_ajax.status_code, 403)
+
+        res_update = self.client.post(
+            reverse('update_practice_session', kwargs={'session_id': session.id}),
+            {'duration_minutes': 15, 'focus_area': 'Chords'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(res_update.status_code, 403)
+
+    def test_cannot_access_or_modify_other_users_record(self):
+        other_session = PracticeSession.objects.create(
+            user=self.other_guitarist, duration_minutes=55, focus_area='Songs', notes='Private log'
+        )
+        self.assertEqual(
+            self.client.get(reverse('get_practice_session', kwargs={'session_id': other_session.id})).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse('update_practice_session', kwargs={'session_id': other_session.id}),
+                {'duration_minutes': 5, 'focus_area': 'Scales'},
+                HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+            ).status_code,
+            404,
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse('delete_practice_session', kwargs={'session_id': other_session.id}),
+                HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+            ).status_code,
+            404,
+        )
+        other_session.refresh_from_db()
+        self.assertEqual(other_session.duration_minutes, 55)
+
+    def test_instructor_cannot_inspect_another_instructor_via_student_url(self):
+        other_instructor = User.objects.create_user(username='other_teacher', password='StrongPassword123!')
+        other_instructor.profile.role = UserProfile.ROLE_INSTRUCTOR
+        other_instructor.profile.save()
+
+        self.client.logout()
+        self.client.login(username='hardened_instructor', password='StrongPassword123!')
+        res = self.client.get(reverse('instructor_student_detail', kwargs={'student_id': other_instructor.id}))
+        self.assertEqual(res.status_code, 404)
+
+    def test_mutating_endpoints_reject_get_requests(self):
+        session = PracticeSession.objects.create(user=self.guitarist, duration_minutes=20, focus_area='Chords')
+        for url in (
+            reverse('update_practice_session', kwargs={'session_id': session.id}),
+            reverse('delete_practice_session', kwargs={'session_id': session.id}),
+            reverse('logout'),
+            reverse('guest_login'),
+            reverse('api_chord_progress'),
+        ):
+            res = self.client.get(url)
+            self.assertEqual(res.status_code, 405, f"GET unexpectedly succeeded on {url}")
+        self.assertTrue(PracticeSession.objects.filter(id=session.id).exists())
+
+    def test_csrf_enforced_on_post_forms(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.login(username='hardened_guitarist', password='StrongPassword123!')
+        session = PracticeSession.objects.create(user=self.guitarist, duration_minutes=20, focus_area='Chords')
+
+        for url in (
+            reverse('logger'),
+            reverse('update_practice_session', kwargs={'session_id': session.id}),
+            reverse('delete_practice_session', kwargs={'session_id': session.id}),
+            reverse('logout'),
+        ):
+            res = csrf_client.post(url, {'duration_minutes': 25, 'focus_area': 'Chords'})
+            self.assertEqual(res.status_code, 403)
+
+    def test_csv_export_sanitizes_formula_injection_and_isolates_user(self):
+        PracticeSession.objects.create(
+            user=self.guitarist, duration_minutes=15, focus_area='Chords', notes='=CMD("calc")'
+        )
+        PracticeSession.objects.create(
+            user=self.other_guitarist, duration_minutes=99, focus_area='Songs', notes='OTHER_USER_SECRET'
+        )
+        res = self.client.get(reverse('export_practice_csv'))
+        self.assertEqual(res.status_code, 200)
+        body = res.content.decode('utf-8')
+        self.assertIn("'=CMD(", body)
+        self.assertNotIn('OTHER_USER_SECRET', body)
+
+    def test_api_chord_progress_non_numeric_id_returns_400(self):
+        res = self.client.post(
+            reverse('api_chord_progress'),
+            {'chord_id': 'not-an-integer', 'status': 'Learning'},
+            content_type='application/json',
+        )
+        self.assertEqual(res.status_code, 400)
+
+    # --- 3. Standard Features Validation & Data Integrity ---
+
+    def test_profile_invalid_contact_and_goal_rejected(self):
+        res = self.client.post(
+            reverse('profile'),
+            {
+                'first_name': 'Brixel',
+                'last_name': 'Dacumos',
+                'email': 'hardened_guitarist@fretmate.test',
+                'contact_number': 'invalid-phone-xyz',
+                'weekly_goal_minutes': 5,
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertFormError(
+            res.context['form'],
+            'contact_number',
+            'Enter a valid contact number (digits, +, -, spaces, or parentheses).',
+        )
+        self.assertTrue('weekly_goal_minutes' in res.context['form'].errors)
+
+    def test_song_duplicate_and_non_youtube_url_rejected(self):
+        Tab.objects.create(title='Test Track', artist='Test Band', genre='Rock', difficulty='Easy', key='G', content='G C D')
+        res = self.client.post(
+            reverse('songs'),
+            {
+                'title': 'test track',
+                'artist': 'test band',
+                'genre': 'Rock',
+                'difficulty': 'Easy',
+                'key': 'G',
+                'youtube_url': 'https://evil.example.com/watch?v=12345678901',
+                'content': 'G C D',
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        form = res.context['form']
+        self.assertIn('youtube_url', form.errors)
+        self.assertTrue(form.non_field_errors())
+
+    def test_registration_blocks_reserved_guest_prefix(self):
+        self.client.logout()
+        res = self.client.post(
+            reverse('register'),
+            {
+                'username': 'guest_fake123',
+                'email': 'fakeguest@example.com',
+                'role': UserProfile.ROLE_GUITARIST,
+                'password1': 'StrongPassword123!',
+                'password2': 'StrongPassword123!',
+            },
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('username', res.context['form'].errors)
+
+    def test_db_check_constraints_and_protect_fk_enforced(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                PracticeSession.objects.create(user=self.guitarist, duration_minutes=0, focus_area='Chords')
+
+        chord = Chord.objects.create(
+            name='Cadd9 Hardened', genre='Acoustic', difficulty='Easy', diagram_data={'frets': [-1, 3, 2, 0, 3, 3]}
+        )
+        UserChordProgress.objects.create(user=self.guitarist, chord=chord, status='Mastered')
+        with self.assertRaises(ProtectedError):
+            with transaction.atomic():
+                chord.delete()
+
+    def test_guest_logout_post_and_cleanup_command_resolve_iss02(self):
+        # 1. Logout via POST deletes temporary guest account immediately
+        self.client.logout()
+        self.client.post(reverse('guest_login'))
+        guest_user = User.objects.get(username__startswith='guest_')
+        logout_res = self.client.post(reverse('logout'))
+        self.assertEqual(logout_res.status_code, 302)
+        self.assertFalse(User.objects.filter(id=guest_user.id).exists())
+
+        # 2. cleanup_guests deletes stale (>7 days) guests while preserving recent guests & regular users
+        stale_guest = User.objects.create_user(username='guest_stale01')
+        recent_guest = User.objects.create_user(username='guest_recent1')
+        User.objects.filter(pk=stale_guest.pk).update(date_joined=timezone.now() - timedelta(days=10))
+
+        call_command('cleanup_guests', days=7)
+        self.assertFalse(User.objects.filter(pk=stale_guest.pk).exists())
+        self.assertTrue(User.objects.filter(pk=recent_guest.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.guitarist.pk).exists())
+
 
 
 
