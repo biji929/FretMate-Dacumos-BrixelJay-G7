@@ -164,17 +164,22 @@
     </div>
 </div>
 
+{{ days_labels|json_script:"days-labels-data" }}
+{{ days_data|json_script:"days-data" }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    const daysLabels = JSON.parse(document.getElementById('days-labels-data').textContent);
+    const daysData = JSON.parse(document.getElementById('days-data').textContent);
+
     // Line Chart (Practice Trend)
     const ctxLine = document.getElementById('lineChart').getContext('2d');
     new Chart(ctxLine, {
         type: 'line',
         data: {
-            labels: {{ days_labels|safe }},
+            labels: daysLabels,
             datasets: [{
                 label: 'Minutes',
-                data: {{ days_data|safe }},
+                data: daysData,
                 borderColor: '#e11d48',
                 backgroundColor: 'rgba(225, 29, 72, 0.12)',
                 borderWidth: 2.5,
