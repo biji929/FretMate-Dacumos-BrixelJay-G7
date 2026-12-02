@@ -219,8 +219,10 @@
             </button>
         </div>
 
-        <form id="editSessionForm" class="space-y-4">
+        <form id="editSessionForm" method="post" novalidate class="space-y-4">
+            {% csrf_token %}
             <input type="hidden" id="editSessionId" name="session_id" value="">
+            <div id="edit-form-error" class="hidden rounded-xl p-3 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-200 text-xs font-medium"></div>
             <div>
                 <label for="editDuration" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">Duration (Minutes) <span class="text-rose-500">*</span></label>
                 <input type="number" id="editDuration" name="duration_minutes" min="1" max="600" required class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm">
@@ -239,8 +241,9 @@
             </div>
 
             <div>
-                <label for="editNotes" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">Notes (optional)</label>
-                <textarea id="editNotes" name="notes" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm" placeholder="Feedback or songs practiced..."></textarea>
+                <label for="editNotes" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 mb-1.5">Notes (optional, max 500 chars)</label>
+                <textarea id="editNotes" name="notes" rows="3" maxlength="500" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-zinc-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 text-sm" placeholder="Feedback or songs practiced..."></textarea>
+                <span id="edit-notes-error" class="text-xs text-rose-500 hidden mt-1 block"></span>
             </div>
 
             <div class="flex items-center gap-3 pt-2">
@@ -508,34 +511,26 @@
         })
         .then(res => res.json())
         .then(data => {
-            if (data.status === 'success' && alertBox) {
-                alertBox.className = 'rounded-xl p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm font-semibold flex items-center justify-between shadow-xs';
-                alertBox.innerHTML = `<span>Workout Completed! Successfully logged ${minutes} minutes of practice.</span>`;
-                alertBox.classList.remove('hidden');
+            if (data.status === 'success') {
+                showAlert(`Workout completed! Successfully logged ${minutes} minutes of practice.`, 'success');
 
-                if (emptyState) emptyState.remove();
-                if (historyList) {
-                    const newCard = document.createElement('div');
-                    newCard.className = 'session-item p-3.5 rounded-xl border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/40 transition hover:border-zinc-300 dark:hover:border-zinc-700 animate-pulse';
-                    newCard.innerHTML = `
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${getFocusBadgeClass(data.session.focus_area)}">
-                                ${data.session.focus_area}
-                            </span>
-                            <span class="text-xs text-zinc-400 font-mono">${data.session.date}</span>
-                        </div>
-                        <div class="font-bold text-zinc-900 dark:text-zinc-100 text-sm">
-                            ${data.session.duration_minutes} minutes
-                        </div>
-                        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 italic line-clamp-2">"${data.session.notes}"</p>
-                    `;
+                const currentEmpty = document.getElementById('emptyState');
+                if (currentEmpty) currentEmpty.remove();
+                if (historyList && data.session) {
+                    const newCard = createSessionCardElement(data.session);
                     historyList.prepend(newCard);
                     setTimeout(() => newCard.classList.remove('animate-pulse'), 1000);
                 }
+            } else {
+                const msg = (data.errors && data.errors.__all__)
+                    ? data.errors.__all__.join(' ')
+                    : (data.message || 'Could not log workout session.');
+                showAlert(msg, 'error');
             }
         })
         .catch(err => {
             console.error(err);
+            showAlert('An unexpected error occurred while logging workout.', 'error');
         });
 
         initWorkoutPlan(activeWorkoutPlan);
@@ -579,6 +574,30 @@
     const editNotesInput = document.getElementById('editNotes');
     const deleteIdInput = document.getElementById('deleteSessionId');
 
+    let alertDismissTimer = null;
+    function showAlert(message, type = 'success') {
+        const box = document.getElementById('alertMessage');
+        if (!box) return;
+        if (alertDismissTimer) clearTimeout(alertDismissTimer);
+
+        if (type === 'success') {
+            box.className = 'rounded-xl p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center justify-between text-sm font-semibold shadow-xs';
+        } else {
+            box.className = 'rounded-xl p-4 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 flex items-center justify-between text-sm font-semibold shadow-xs';
+        }
+        box.textContent = '';
+        const span = document.createElement('span');
+        span.textContent = (type === 'success' ? '✓ ' : '⚠ ') + message;
+        box.appendChild(span);
+        box.classList.remove('hidden');
+
+        if (type === 'success') {
+            alertDismissTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 4500);
+        }
+    }
+
     function openEditModal(sessionId) {
         const card = document.getElementById(`sessionCard-${sessionId}`);
         if (!card) return;
@@ -589,8 +608,13 @@
         editNotesInput.value = card.dataset.notes || '';
 
         // Reset error messages
-        const durErr = document.getElementById('edit-duration-error');
-        if (durErr) durErr.classList.add('hidden');
+        ['edit-duration-error', 'edit-focus-error', 'edit-notes-error', 'edit-form-error'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = '';
+                el.classList.add('hidden');
+            }
+        });
 
         editModal.classList.remove('hidden');
     }
@@ -640,8 +664,16 @@
         editForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const sessionId = editIdInput.value;
-            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            const csrftoken = editForm.querySelector('[name=csrfmiddlewaretoken]').value;
             const saveBtn = document.getElementById('saveEditBtn');
+
+            ['edit-duration-error', 'edit-focus-error', 'edit-notes-error', 'edit-form-error'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.textContent = '';
+                    el.classList.add('hidden');
+                }
+            });
 
             if (saveBtn) {
                 saveBtn.disabled = true;
@@ -660,7 +692,7 @@
                 });
 
                 const result = await response.json();
-                if (result.status === 'success') {
+                if (response.ok && result.status === 'success') {
                     // Update DOM card in place
                     const card = document.getElementById(`sessionCard-${sessionId}`);
                     if (card) {
@@ -671,15 +703,15 @@
                         const badge = card.querySelector('.focus-badge');
                         if (badge) {
                             badge.className = `focus-badge text-xs font-semibold px-2.5 py-0.5 rounded-full ${getFocusBadgeClass(result.session.focus_area)}`;
-                            badge.innerText = result.session.focus_area;
+                            badge.textContent = result.session.focus_area;
                         }
 
                         const durEl = card.querySelector('.duration-display');
-                        if (durEl) durEl.innerText = `${result.session.duration_minutes} minutes`;
+                        if (durEl) durEl.textContent = `${result.session.duration_minutes} minutes`;
 
                         const notesEl = card.querySelector('.notes-display');
                         if (notesEl) {
-                            notesEl.innerText = result.session.notes ? `"${result.session.notes}"` : '';
+                            notesEl.textContent = result.session.notes ? `"${result.session.notes}"` : '';
                         }
 
                         card.classList.add('ring-2', 'ring-rose-500');
@@ -689,10 +721,29 @@
                     closeEditModal();
                     showAlert('Practice session updated successfully!', 'success');
                 } else {
-                    const durErr = document.getElementById('edit-duration-error');
-                    if (durErr && result.errors && result.errors.duration_minutes) {
-                        durErr.innerText = result.errors.duration_minutes.join(' ');
-                        durErr.classList.remove('hidden');
+                    const fieldMap = {
+                        duration_minutes: 'edit-duration-error',
+                        focus_area: 'edit-focus-error',
+                        notes: 'edit-notes-error',
+                        __all__: 'edit-form-error',
+                    };
+                    let displayedAny = false;
+                    if (result.errors) {
+                        for (const [field, msgs] of Object.entries(result.errors)) {
+                            const errEl = document.getElementById(fieldMap[field] || 'edit-form-error');
+                            if (errEl) {
+                                errEl.textContent = Array.isArray(msgs) ? msgs.join(' ') : String(msgs);
+                                errEl.classList.remove('hidden');
+                                displayedAny = true;
+                            }
+                        }
+                    }
+                    if (!displayedAny) {
+                        const formErr = document.getElementById('edit-form-error');
+                        if (formErr) {
+                            formErr.textContent = result.message || 'Could not update session. Please check your inputs.';
+                            formErr.classList.remove('hidden');
+                        }
                     }
                 }
             } catch(err) {
@@ -725,7 +776,7 @@
                 });
 
                 const result = await response.json();
-                if (result.status === 'success') {
+                if (response.ok && result.status === 'success') {
                     const card = document.getElementById(`sessionCard-${sessionId}`);
                     if (card) {
                         card.style.transition = 'all 0.3s ease-out';
@@ -748,6 +799,9 @@
                     }
                     closeDeleteModal();
                     showAlert('Practice session deleted successfully.', 'success');
+                } else {
+                    closeDeleteModal();
+                    showAlert(result.message || 'Could not delete practice session.', 'error');
                 }
             } catch(err) {
                 console.error(err);
@@ -759,55 +813,80 @@
         });
     }
 
-    // Helper: Build newly created card with Edit and Delete action buttons
+    // Helper: Build newly created card safely (uses textContent for all user-supplied fields to prevent DOM XSS)
     function createSessionCardElement(session) {
         const div = document.createElement('div');
         div.className = 'session-item p-3.5 rounded-xl border border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/40 transition hover:border-zinc-300 dark:hover:border-zinc-700 group animate-pulse';
         div.id = `sessionCard-${session.id}`;
-        div.dataset.id = session.id;
-        div.dataset.duration = session.duration_minutes;
-        div.dataset.focus = session.focus_area;
-        div.dataset.notes = session.notes || '';
+        div.dataset.id = String(session.id);
+        div.dataset.duration = String(session.duration_minutes);
+        div.dataset.focus = String(session.focus_area || '');
+        div.dataset.notes = String(session.notes || '');
 
-        div.innerHTML = `
-            <div class="flex items-center justify-between mb-1.5">
-                <span class="focus-badge text-xs font-semibold px-2.5 py-0.5 rounded-full ${getFocusBadgeClass(session.focus_area)}">
-                    ${session.focus_area}
-                </span>
-                <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-zinc-400 font-mono">${session.date}</span>
-                    <div class="flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity ml-1">
-                        <button type="button" class="edit-session-btn p-1 text-zinc-400 hover:text-rose-500 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer" title="Edit session" data-id="${session.id}">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg>
-                        </button>
-                        <button type="button" class="delete-session-btn p-1 text-zinc-400 hover:text-red-500 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer" title="Delete session" data-id="${session.id}">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div class="font-bold text-zinc-900 dark:text-zinc-100 text-sm duration-display">
-                ${session.duration_minutes} minutes
-            </div>
-            <p class="notes-display text-xs text-zinc-500 dark:text-zinc-400 mt-1 italic line-clamp-2">${session.notes ? `"${session.notes}"` : ''}</p>
-        `;
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between mb-1.5';
+
+        const badge = document.createElement('span');
+        badge.className = `focus-badge text-xs font-semibold px-2.5 py-0.5 rounded-full ${getFocusBadgeClass(session.focus_area)}`;
+        badge.textContent = session.focus_area || '';
+
+        const rightGroup = document.createElement('div');
+        rightGroup.className = 'flex items-center gap-1.5';
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'text-xs text-zinc-400 font-mono';
+        dateSpan.textContent = session.date || 'Today';
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-0.5 opacity-80 group-hover:opacity-100 transition-opacity ml-1';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'edit-session-btn p-1 text-zinc-400 hover:text-rose-500 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer';
+        editBtn.title = 'Edit session';
+        editBtn.dataset.id = String(session.id);
+        editBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg>';
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'delete-session-btn p-1 text-zinc-400 hover:text-red-500 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer';
+        deleteBtn.title = 'Delete session';
+        deleteBtn.dataset.id = String(session.id);
+        deleteBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>';
+
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+        rightGroup.appendChild(dateSpan);
+        rightGroup.appendChild(actions);
+        header.appendChild(badge);
+        header.appendChild(rightGroup);
+
+        const durationDiv = document.createElement('div');
+        durationDiv.className = 'font-bold text-zinc-900 dark:text-zinc-100 text-sm duration-display';
+        durationDiv.textContent = `${session.duration_minutes} minutes`;
+
+        const notesP = document.createElement('p');
+        notesP.className = 'notes-display text-xs text-zinc-500 dark:text-zinc-400 mt-1 italic line-clamp-2';
+        notesP.textContent = session.notes ? `"${session.notes}"` : '';
+
+        div.appendChild(header);
+        div.appendChild(durationDiv);
+        div.appendChild(notesP);
         return div;
     }
 
-        // Form submission via AJAX
+    // Form submission via AJAX
     const form = document.getElementById('loggerForm');
-    const alertBox = document.getElementById('alertMessage');
     const submitBtn = document.getElementById('submitBtn');
     const submitBtnText = document.getElementById('submitBtnText');
     const historyList = document.getElementById('sessionHistoryList');
-    const emptyState = document.getElementById('emptyState');
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         // Clear previous errors
         document.querySelectorAll('[id$="-error"]').forEach(el => {
-            el.innerText = '';
+            el.textContent = '';
             el.classList.add('hidden');
         });
 
@@ -816,11 +895,12 @@
 
         try {
             const formData = new FormData(form);
+            const csrftoken = form.querySelector('[name=csrfmiddlewaretoken]').value;
             const response = await fetch('{% url "logger" %}', {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-CSRFToken': csrftoken,
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             });
@@ -828,15 +908,16 @@
             const result = await response.json();
 
             if (response.ok) {
-                // Show clean success alert
-                alertBox.className = 'rounded-lg p-4 bg-green-50 dark:bg-green-950/60 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 flex items-center justify-between text-sm font-medium';
-                alertBox.innerHTML = `<span>✓ Practice session logged successfully! (${formData.get('duration_minutes')}m of ${formData.get('focus_area')})</span>`;
-                alertBox.classList.remove('hidden');
+                showAlert(
+                    `Practice session logged successfully! (${result.session.duration_minutes}m of ${result.session.focus_area})`,
+                    'success'
+                );
 
                 // Prepend new item to recent list
                 if (result.session) {
-                    if (emptyState) {
-                        emptyState.remove();
+                    const currentEmpty = document.getElementById('emptyState');
+                    if (currentEmpty) {
+                        currentEmpty.remove();
                     }
                     const newCard = createSessionCardElement(result.session);
                     historyList.prepend(newCard);
@@ -844,31 +925,28 @@
                 }
 
                 form.reset();
-
-                // Auto dismiss alert after 4 seconds
-                setTimeout(() => {
-                    alertBox.classList.add('hidden');
-                }, 4000);
             } else {
-                // Show validation errors
-                alertBox.className = 'rounded-lg p-4 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 text-sm font-medium';
-                alertBox.innerHTML = `<span>⚠ Could not save session. Please check the inputs below.</span>`;
-                alertBox.classList.remove('hidden');
+                const nonFieldErrors = (result.errors && result.errors.__all__)
+                    ? (Array.isArray(result.errors.__all__) ? result.errors.__all__.join(' ') : String(result.errors.__all__))
+                    : '';
+                showAlert(
+                    nonFieldErrors || result.message || 'Could not save session. Please check the inputs below.',
+                    'error'
+                );
 
                 if (result.errors) {
                     for (const [field, messages] of Object.entries(result.errors)) {
+                        if (field === '__all__') continue;
                         const errorSpan = document.getElementById(`${field}-error`);
                         if (errorSpan) {
-                            errorSpan.innerText = Array.isArray(messages) ? messages.join(' ') : messages;
+                            errorSpan.textContent = Array.isArray(messages) ? messages.join(' ') : messages;
                             errorSpan.classList.remove('hidden');
                         }
                     }
                 }
             }
         } catch (err) {
-            alertBox.className = 'rounded-lg p-4 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 text-sm font-medium';
-            alertBox.innerHTML = `<span>⚠ An unexpected error occurred. Please try again.</span>`;
-            alertBox.classList.remove('hidden');
+            showAlert('An unexpected error occurred. Please try again.', 'error');
         } finally {
             submitBtn.disabled = false;
             submitBtnText.innerText = 'Save Practice Session';
