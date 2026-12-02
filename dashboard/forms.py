@@ -1,7 +1,10 @@
+import re
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.db import transaction
 from .models import UserProfile
+
 
 class RegistrationForm(UserCreationForm):
     email = forms.EmailField(required=True, label="Email address")
@@ -36,22 +39,38 @@ class RegistrationForm(UserCreationForm):
                 attrs['placeholder'] = placeholders[name]
             field.widget.attrs.update(attrs)
 
+    def clean_username(self):
+        username = (self.cleaned_data.get('username') or '').strip()
+        if not username:
+            raise forms.ValidationError("Username is required.")
+        if username.lower().startswith('guest_'):
+            raise forms.ValidationError("Usernames starting with 'guest_' are reserved for temporary guest sessions.")
+        return username
+
     def clean_email(self):
-        email = self.cleaned_data.get('email', '').strip().lower()
+        email = (self.cleaned_data.get('email') or '').strip().lower()
         if not email:
             raise forms.ValidationError("Email address is required.")
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("An account with this email address already exists.")
         return email
 
+    def clean_role(self):
+        role = self.cleaned_data.get('role')
+        if role not in (UserProfile.ROLE_GUITARIST, UserProfile.ROLE_INSTRUCTOR):
+            raise forms.ValidationError("Please choose a valid account role.")
+        return role
+
     def save(self, commit=True):
         user = super().save(commit=False)
-        user.email = self.cleaned_data.get('email', '').strip().lower()
+        user.username = self.cleaned_data['username'].strip()
+        user.email = self.cleaned_data['email'].strip().lower()
         if commit:
-            user.save()
-            profile, _ = UserProfile.objects.get_or_create(user=user)
-            profile.role = self.cleaned_data.get('role', UserProfile.ROLE_GUITARIST)
-            profile.save()
+            with transaction.atomic():
+                user.save()
+                profile, _ = UserProfile.objects.get_or_create(user=user)
+                profile.role = self.cleaned_data.get('role', UserProfile.ROLE_GUITARIST)
+                profile.save()
         return user
 
 
@@ -88,11 +107,16 @@ class UserProfileUpdateForm(forms.Form):
                 'class': 'w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-2.5 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm'
             })
 
+    def clean_first_name(self):
+        return (self.cleaned_data.get('first_name') or '').strip()
+
+    def clean_last_name(self):
+        return (self.cleaned_data.get('last_name') or '').strip()
+
     def clean_email(self):
-        email = self.cleaned_data.get('email', '').strip().lower()
+        email = (self.cleaned_data.get('email') or '').strip().lower()
         if not email:
             raise forms.ValidationError("Email is required.")
-        # Check if email is already used by another user
         existing = User.objects.filter(email__iexact=email)
         if self.user:
             existing = existing.exclude(pk=self.user.pk)
@@ -100,22 +124,46 @@ class UserProfileUpdateForm(forms.Form):
             raise forms.ValidationError("This email address is already in use by another account.")
         return email
 
+    def clean_contact_number(self):
+        contact = (self.cleaned_data.get('contact_number') or '').strip()
+        if not contact:
+            return ''
+        if not re.match(r'^[0-9+\-\s()]{7,25}$', contact):
+            raise forms.ValidationError("Enter a valid contact number (digits, +, -, spaces, or parentheses).")
+        digits_only = re.sub(r'\D', '', contact)
+        if len(digits_only) < 7 or len(digits_only) > 15:
+            raise forms.ValidationError("Contact number must contain between 7 and 15 digits.")
+        return contact
+
+    def clean_bio(self):
+        bio = (self.cleaned_data.get('bio') or '').strip()
+        if len(bio) > 500:
+            raise forms.ValidationError("Bio cannot exceed 500 characters.")
+        return bio
+
+    def clean_weekly_goal_minutes(self):
+        goal = self.cleaned_data.get('weekly_goal_minutes')
+        if goal is not None and (goal < 10 or goal > 3000):
+            raise forms.ValidationError("Weekly practice goal must be between 10 and 3000 minutes.")
+        return goal
+
     def save(self):
         if not self.user:
             return None
-        self.user.first_name = self.cleaned_data.get('first_name', '').strip()
-        self.user.last_name = self.cleaned_data.get('last_name', '').strip()
-        self.user.email = self.cleaned_data['email'].strip().lower()
-        self.user.save()
+        with transaction.atomic():
+            self.user.first_name = self.cleaned_data.get('first_name', '').strip()
+            self.user.last_name = self.cleaned_data.get('last_name', '').strip()
+            self.user.email = self.cleaned_data['email'].strip().lower()
+            self.user.save()
 
-        profile, _ = UserProfile.objects.get_or_create(user=self.user)
-        profile.contact_number = self.cleaned_data.get('contact_number', '').strip()
-        profile.bio = self.cleaned_data.get('bio', '').strip()
-        if 'skill_level' in self.cleaned_data and self.cleaned_data['skill_level']:
-            profile.skill_level = self.cleaned_data['skill_level']
-        if 'weekly_goal_minutes' in self.cleaned_data and self.cleaned_data['weekly_goal_minutes']:
-            profile.weekly_goal_minutes = self.cleaned_data['weekly_goal_minutes']
-        profile.save()
+            profile, _ = UserProfile.objects.get_or_create(user=self.user)
+            profile.contact_number = self.cleaned_data.get('contact_number', '').strip()
+            profile.bio = self.cleaned_data.get('bio', '').strip()
+            if self.cleaned_data.get('skill_level'):
+                profile.skill_level = self.cleaned_data['skill_level']
+            if self.cleaned_data.get('weekly_goal_minutes') is not None:
+                profile.weekly_goal_minutes = self.cleaned_data['weekly_goal_minutes']
+            profile.save()
         return self.user
 
 
