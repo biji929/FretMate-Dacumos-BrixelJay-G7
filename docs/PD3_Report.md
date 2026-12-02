@@ -60,7 +60,7 @@
 
 ## 3. Automated Tests
 - **Test file location:** `dashboard/tests.py`
-- **Test run result:** `Ran 43 tests in 37.550s — OK` (`python manage.py test`)
+- **Test run result:** `Ran 43 tests in 39.493s — OK` (`python manage.py test`)
 
 ---
 
@@ -72,8 +72,9 @@
 | `hardening/validation-and-data-integrity` | `develop` | [PR #6](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7/pull/6) | Server-side validation, 1,440m daily cap, DB constraints, `PROTECT`, `transaction.atomic()`, XSS-safe logger JS. |
 | `hardening/access-control-and-security` | `develop` | [PR #7](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7/pull/7) | View-level `@role_required`, POST-only logout + guest cleanup, PRG, CSV sanitization, `json_script`. |
 | `test/pd3-hardening-tests` | `develop` | [PR #8](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7/pull/8) | 21 automated PD3 hardening tests (43 total passing) and README test guide. |
-| `docs/pd3-hardening-report` | `develop` | Open PR (#9) | Official 8-page PD3 Hardening Report PDF and markdown summary committed to `docs/`. |
-| `develop` | `main` | Release PR | Project Development 3 Hardening increment release merged into `main`. |
+| `docs/pd3-hardening-report` | `develop` | [PR #9](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7/pull/9) | PD3 Hardening Report markdown summary and initial PDF committed to `docs/`. |
+| `docs/pd3-official-template-pdf` | `develop` | [Compare / PR](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7/compare/develop...docs/pd3-official-template-pdf) | Regenerated `docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf` using the exact official PD3 report template. |
+| `develop` | `main` | [PR #10](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7/pull/10) | Project Development 3 Hardening increment release merged into `main`. |
 
 ---
 
