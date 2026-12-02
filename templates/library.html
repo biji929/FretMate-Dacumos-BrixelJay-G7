@@ -107,7 +107,7 @@
                     </div>
 
                     {% if item.chord %}
-                        <script type="application/json" class="chord-data">{{ item.chord.diagram_json|safe }}</script>
+                        {{ item.chord.diagram_data|json_script }}
                     {% endif %}
                 </div>
 
@@ -292,7 +292,7 @@
 
                     <!-- Fretboard SVG Container -->
                     <div class="chord-diagram-container flex justify-center py-2 bg-stone-50 dark:bg-zinc-950/90 rounded-xl border border-stone-200 dark:border-zinc-800/80 shadow-inner my-2"></div>
-                    <script type="application/json" class="chord-data">{{ chord.diagram_json|safe }}</script>
+                    {{ chord.diagram_data|json_script }}
                 </div>
 
                 <div class="pt-3 border-t border-gray-100 dark:border-zinc-800/60 flex items-center justify-between text-xs text-zinc-400 font-mono">
@@ -460,7 +460,7 @@
     // Function to initialize all chord picture diagrams on the page
     function initAllChordDiagrams() {
         document.querySelectorAll('.chord-card').forEach(card => {
-            const script = card.querySelector('.chord-data');
+            const script = card.querySelector('script[type="application/json"]');
             const container = card.querySelector('.chord-diagram-container');
             if (script && container) {
                 try {

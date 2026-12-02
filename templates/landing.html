@@ -59,9 +59,12 @@
                         <span>Dashboard</span>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
                     </a>
-                    <a href="{% url 'logout' %}" class="px-3 py-2 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 text-sm font-semibold transition-all duration-150 cursor-pointer">
-                        Sign Out
-                    </a>
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="px-3 py-2 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 text-sm font-semibold transition-all duration-150 cursor-pointer">
+                            Sign Out
+                        </button>
+                    </form>
                 {% else %}
                     <a href="{% url 'login' %}" class="px-4 py-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800/80 text-sm font-semibold transition-all duration-150 cursor-pointer">
                         Sign In
