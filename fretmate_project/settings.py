@@ -4,6 +4,8 @@ Django settings for fretmate_project project.
 
 from pathlib import Path
 import os
+import sys
+import warnings
 from dotenv import load_dotenv
 import dj_database_url
 
@@ -12,11 +14,27 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Load environment variables from .env if present
 load_dotenv(BASE_DIR / '.env')
 
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-6&-(jcqfijj@%qm#*!fdbi!6zx8cbdtbep6bzog3@+&bzzeua^')
+TESTING = 'test' in sys.argv
 
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
+# DEBUG is strictly controlled from .env (defaults to False when unset for safe production behavior)
+DEBUG = os.getenv('DEBUG', 'False').strip().lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,.onrender.com').split(',')
+_env_secret = os.getenv('SECRET_KEY', '').strip()
+if _env_secret:
+    SECRET_KEY = _env_secret
+else:
+    if not DEBUG and not TESTING:
+        warnings.warn(
+            "SECRET_KEY is not set in .env while DEBUG=False. Set a strong SECRET_KEY before production deployment.",
+            RuntimeWarning,
+        )
+    SECRET_KEY = 'django-insecure-local-dev-only-set-secret-key-in-env'
+
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,.onrender.com').split(',')
+    if host.strip()
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -58,19 +76,21 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'fretmate_project.wsgi.application'
 
-# Database configuration
-DATABASE_URL = os.getenv('DATABASE_URL')
+# Database configuration (PostgreSQL / Supabase via DATABASE_URL, SQLite fallback for local offline dev)
+DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
 if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.config(
             default=DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
+            ssl_require=not DEBUG,
         )
     }
-    # Check if using Supabase Transaction pooler (port 6543)
+    # Supabase Transaction Pooler (port 6543) hardening: disable persistent conns, server-side cursors, and prepared statements
     if ':6543' in DATABASE_URL or '6543' in DATABASE_URL:
         DATABASES['default']['CONN_MAX_AGE'] = 0
+        DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
         DATABASES['default'].setdefault('OPTIONS', {})['prepare_threshold'] = None
 else:
     DATABASES = {
@@ -96,22 +116,40 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+TIME_ZONE = os.getenv('DJANGO_TIME_ZONE', 'Asia/Manila')
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Use StaticFilesStorage during tests/dev to avoid missing manifest crashes on fresh clones
+if TESTING or DEBUG:
+    STATICFILES_BACKEND = 'django.contrib.staticfiles.storage.StaticFilesStorage'
+else:
+    STATICFILES_BACKEND = 'whitenoise.storage.CompressedStaticFilesStorage'
+    WHITENOISE_USE_FINDERS = True
 
 STORAGES = {
     "default": {
         "BACKEND": "django.core.files.storage.FileSystemStorage",
     },
     "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        "BACKEND": STATICFILES_BACKEND,
     },
 }
+
+# Security headers & cookie hardening
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+
+if not DEBUG and not TESTING and os.getenv('ENABLE_HTTPS_COOKIES', 'False').strip().lower() in ('true', '1', 'yes'):
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'dashboard'
