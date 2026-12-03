@@ -724,6 +724,27 @@ class PD3HardeningTests(TestCase):
         self.assertTrue(User.objects.filter(pk=recent_guest.pk).exists())
         self.assertTrue(User.objects.filter(pk=self.guitarist.pk).exists())
 
+    def test_pd4_production_csrf_and_https_proxy_settings(self):
+        from django.conf import settings
+        self.assertTrue(any('onrender.com' in o for o in settings.CSRF_TRUSTED_ORIGINS))
+        self.assertTrue(any('onrender.com' in h for h in settings.ALLOWED_HOSTS))
+        self.assertEqual(settings.SECURE_PROXY_SSL_HEADER, ('HTTP_X_FORWARDED_PROTO', 'https'))
+        self.assertIn('whitenoise.middleware.WhiteNoiseMiddleware', settings.MIDDLEWARE)
+        self.assertEqual(settings.STATIC_URL, '/static/')
+
+    def test_pd4_render_deployment_artifacts_exist(self):
+        from django.conf import settings
+        base = settings.BASE_DIR
+        self.assertTrue((base / 'build.sh').exists())
+        self.assertTrue((base / 'render.yaml').exists())
+        self.assertTrue((base / '.python-version').exists())
+        build_content = (base / 'build.sh').read_text(encoding='utf-8')
+        self.assertIn('collectstatic', build_content)
+        self.assertIn('migrate', build_content)
+        render_content = (base / 'render.yaml').read_text(encoding='utf-8')
+        self.assertIn('gunicorn fretmate_project.wsgi:application', render_content)
+
+
 
 
 
