@@ -1257,7 +1257,7 @@ class Command(BaseCommand):
             }
         )
 
-        # Official Instructor evaluation account
+        # Official Instructor evaluation account (also granted Django Admin access)
         instructor, _ = User.objects.get_or_create(
             username='instructor_user',
             defaults={
@@ -1267,6 +1267,8 @@ class Command(BaseCommand):
             }
         )
         instructor.email = 'instructor@fretmate.test'
+        instructor.is_staff = True
+        instructor.is_superuser = True
         instructor.set_password('Testpass123!')
         instructor.save()
         UserProfile.objects.update_or_create(
