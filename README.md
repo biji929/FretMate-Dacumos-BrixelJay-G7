@@ -1,196 +1,146 @@
 # FretMate: Guitar Practice & Skill-Analytics Platform
 
-**Course:** Information Management 2 (IM2)  
+**Live Deployed Application (HTTPS):** [https://fretmateim.onrender.com](https://fretmateim.onrender.com)  
+**Official GitHub Repository (Public):** [https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7)  
+**Final SRS (PD4):** [`docs/FretMate-Dacumos-BrixelJay-G7-SRS.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-SRS.pdf)  
+**PD3 Hardening Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf)  
+**PD2 Completion Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf)  
+
+**Course:** Information Management 2 (IM2) — Section G7  
 **Institution:** Cebu Institute of Technology - University (CIT-U)  
 **Developer / Student:** Brixel Jay Dacumos  
-**Section:** G7  
 **Academic Year:** 2026–2027  
-**Official Repository:** [https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7)  
-**PD2 Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf)  
-**PD3 Hardening Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf)  
 
 ---
 
 ## 📌 Project Overview
-**FretMate** is an integrated web-based guitar practice companion and skill-analytics platform designed for self-directed guitarists and music educators. It centralizes essential practice utilities—interactive chord libraries, 15-fret interactive SVG fretboard exploration, real-time chord transposer, song tablature with backing track video synchronization, precision Web Audio chromatic tuners, and lookahead metronomes—while offering deep practice analytics (daily streaks, goal completion percentages, and category time distribution).
+**FretMate** is a cloud-deployed web-based guitar practice companion and skill-analytics platform built for self-directed guitarists (students) and music instructors. It centralizes structured practice session logging (full CRUD), 7-day Chart.js skill analytics, a 58-chord library with a 15-fret interactive SVG Fretboard Explorer (with Web Audio pluck synthesis), a 26-song repertoire featuring a real-time chord transposer and fullscreen Stage Presenter HUD, a Web Audio chromatic tuner, a lookahead digital metronome, and role-based Instructor oversight.
+
+*(Note: Free Render instances may sleep after periods of inactivity—the very first load after sleep may take ~30–50 seconds to wake up.)*
 
 ---
 
-## 🎯 Project Development 2 (PD2) — Core Feature (Vertical Slice)
+## 🔑 Test Accounts (Live on `https://fretmateim.onrender.com`)
 
-### What is the Core Feature?
-The designated Core Feature of FretMate is **Guitar Practice Session Logging & Skill Management (Practice Logger)**. This is the central operational engine of the system upon which all guitarist analytics (daily streaks, weekly goals, Chart.js trend charts) and instructor oversight depend.
-
-### Full Working Vertical Slice
-The Core Feature operates end-to-end through every layer of the system:
-1. **Database Layer:** PostgreSQL / Supabase storing `PracticeSession` (`duration_minutes`, `focus_area`, `notes`, `date`, `user_id`). Models use foreign keys, indexes, and user-level data isolation.
-2. **Backend Layer:** Django views (`logger`, `get_practice_session`, `update_practice_session`, `delete_practice_session`, `export_practice_csv`), Django ModelForms (`PracticeSessionForm`), strict `@login_required` decorators, and RESTful AJAX JSON responses.
-3. **Frontend Layer:** Responsive Django templates (`templates/logger.html`, `templates/dashboard_guitarist.html`, `templates/dashboard_instructor.html`, `templates/instructor_student_detail.html`) styled in the modern Electric Crimson & Obsidian dark palette with asynchronous modal dialogs, in-place DOM updates, and instant CSV export.
-
-### CRUD Operations
-- **CREATE (`POST /logger/`):** Guitarist logs practice duration, focus area (`Chords`, `Songs`, `Scales`, `Rhythm`), and notes. Submitted asynchronously via AJAX and dynamically prepended to the feed.
-- **READ (`GET /logger/`, `GET /logger/<id>/`, `GET /export/practice-csv/`):** History feed displays past sessions; single session endpoint populates the Edit modal; CSV export streams user's full practice history.
-- **UPDATE (`POST /logger/<id>/update/`):** Edit button opens a sleek crimson modal pre-filled with data. Updates validate and persist to PostgreSQL and reflect instantly in the UI.
-- **DELETE (`POST /logger/<id>/delete/`):** Delete button prompts a confirmation modal. On confirmation, the record is removed from PostgreSQL and the DOM card animates out.
-
----
-
-## 🛡️ Standard Features (PD1 Baseline — 100% Maintained)
-1. **Account Registration (`/register/`):** Streamlined sign-up with RFC-compliant unique email validation, unique username, strong password checks, and role assignment (`Guitarist` or `Instructor`). Guest users clicking **Register Free** automatically keep their logged practice sessions and chord mastery when upgrading.
-2. **Role-First Sign In & Logout (`/login/`, `/logout/`):** Two-step sign-in asking **Student** or **Instructor** first with backend role-match validation, PBKDF2 authentication, CSRF-safe logout, and one-click guest access.
-3. **Role-Based User Dashboards (`/dashboard/`):** Automatic dispatch via `@role_required`. Guitarist views personal 7-day practice stats; Instructor views enrolled student roster and drill-down logs (`/instructor/student/<id>/`).
-4. **User Profile Management (`/profile/`):** Viewing and editing musician name, contact number, biography, skill tier, and weekly goal minutes with strict user data isolation.
-
----
-
-## 🔑 Test Accounts & Evaluation Credentials
-
-Run `python manage.py seed_data` to ensure these test accounts and sample practice records exist:
-
-| Role | Username | Email | Password | Purpose & Privileges |
+| Role | Username | Email | Password | Verified Portals & Privileges |
 | :--- | :--- | :--- | :--- | :--- |
-| **Guitarist (Student)** | `guitarist_user` | `guitarist@fretmate.test` | `Testpass123!` | Full CRUD practice session logging, personal analytics, fretboard explorer, chord transposer. |
-| **Instructor (Teacher)** | `instructor_user` | `instructor@fretmate.test` | `Testpass123!` | Instructor dashboard, student roster, student practice log drill-down (`/instructor/student/<id>/`). |
-| **Guest Explorer** | Instant Guest Access | — | None (One-Click) | Temporary session created from landing page; persistent top banner with seamless account upgrade. |
+| **Student (Guitarist)** | `guitarist_user` | `guitarist@fretmate.test` | `Testpass123!` | Guitarist Dashboard, Practice Logger CRUD & CSV export, Fretboard Explorer, Song Library & Transposer, Tuner, Metronome, Profile. |
+| **Instructor (Admin)** | `instructor_user` | `instructor@fretmate.test` | `Testpass123!` | Instructor Dashboard, Student Roster, read-only Student Progress drill-down (`/instructor/student/<id>/`), Django Admin (`/admin/`). |
+| **Guest Explorer** | One-Click Guest | — | None required | Instant sandbox experience via **Continue as Guest** on `/login/` or `/`, with automatic progress transfer upon upgrading via `/register/`. |
+
+---
+
+## 🎯 Implemented System Features (v1.0 Deployed)
+
+### Core Feature — Practice Session Logging & Skill Management (Full CRUD Vertical Slice)
+- **Create (`POST /logger/`):** Manual practice log (Duration `1–600` min, Focus Area `Chords | Songs | Scales | Rhythm`, Notes) with Quick Presets (`15m/30m/45m/60m`) and a phased **Guided Workout Timer** (`15/30/45` min).
+- **Read & Export (`GET /logger/`, `GET /logger/<id>/`, `GET /export/practice-csv/`):** Recent History feed, single-session JSON fetch, and CSV export with spreadsheet formula-injection sanitization.
+- **Update (`POST /logger/<id>/update/`):** Pre-filled **Edit Practice Session** modal with server-side validation and atomic DB saves.
+- **Delete (`POST /logger/<id>/delete/`):** Explicit confirmation modal before permanent deletion.
+- **Hardened Rules & Isolation (PD3):** 1,440-minute daily total cap, PostgreSQL `CheckConstraint`/`UniqueConstraint`/`PROTECT`, strict `user=request.user` isolation, XSS-safe DOM updates, CSRF + POST-only mutations, and custom `404`/`500`/`403` error pages.
+
+### Standard Features & Guitar Utilities
+- **Account & Auth (`/register/`, `/login/`, `/logout/`):** Structured Red & Black segmented auth UI with Show/Hide password eye toggles, two-step **Student / Instructor** role-first sign-in validation, guest progress migration, and POST-only logout with guest cleanup (`cleanup_guests`).
+- **Role-Based Dashboards (`/dashboard/guitarist/`, `/dashboard/instructor/`):** Chart.js 7-day trend & focus distribution, streaks, weekly goal progress, and read-only Instructor student drill-downs.
+- **Interactive Fretboard & Chord Library (`/library/`):** 58 chords across 12 keys, Diatonic Number System, 15-fret SVG neck with 9 scale modes and Web Audio pluck audio, plus Learning/Mastered tracking.
+- **Song Repertoire (`/songs/`):** 26 songs with real-time semitone transposer, capo calculator, Stage Presenter HUD, and YouTube backing embeds.
+- **Chromatic Tuner & Metronome (`/tuner/`, `/metronome/`):** Client-side Web Audio API DSP utilities.
+- **User Profile (`/profile/`):** View/edit profile details, skill tier, and weekly practice goals; upper-right theme toggle & user dropdown menu.
+
+---
+
+## 🚀 Production Deployment Steps (Render + Supabase PostgreSQL)
+
+FretMate is deployed publicly over HTTPS on **Render** connected to **Supabase Managed PostgreSQL 17.11**:
+
+1. **Hosted PostgreSQL Database (Supabase):**
+   - Created the `FretMate` PostgreSQL 17.11 project on [Supabase](https://supabase.com) (Northeast Asia / Tokyo region).
+   - Obtained the IPv4-compatible **Session Pooler** connection URI (`port 5432`) from **Supabase → Connect → Session pooler**.
+2. **Production Django Hardening (`deploy/production-settings`):**
+   - Configured [fretmate_project/settings.py](fretmate_project/settings.py) to load `DEBUG=False`, `SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS` (`https://*.onrender.com` + `RENDER_EXTERNAL_HOSTNAME`) strictly from environment variables.
+   - Enabled HTTPS proxy & security headers (`SECURE_PROXY_SSL_HEADER`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SECURE_SSL_REDIRECT`, HSTS, `X_FRAME_OPTIONS='DENY'`).
+   - Configured WhiteNoise (`CompressedStaticFilesStorage`) for static files and custom `404.html` / `500.html` / `403.html` error handlers.
+   - Added [build.sh](build.sh) (runs `pip install`, `collectstatic --no-input`, `migrate --no-input`, and `seed_data`), [render.yaml](render.yaml), and [.python-version](.python-version) (`3.12.8`).
+3. **Render Web Service Provisioning:**
+   - Connected GitHub repository `biji929/FretMate-Dacumos-BrixelJay-G7` (`main` branch) to a free **Render Web Service**.
+   - Set **Build Command:** `bash build.sh` and **Start Command:** `gunicorn fretmate_project.wsgi:application --bind 0.0.0.0:$PORT --workers 2`.
+   - Configured production environment variables in Render Dashboard (`DEBUG=False`, `ENABLE_HTTPS_COOKIES=True`, generated `SECRET_KEY`, `ALLOWED_HOSTS=.onrender.com,localhost,127.0.0.1`, `CSRF_TRUSTED_ORIGINS=https://*.onrender.com`, `PYTHON_VERSION=3.12.8`, and `DATABASE_URL` pointing to Supabase PostgreSQL).
+4. **Live Production Verification:**
+   - Verified `https://fretmateim.onrender.com/` (`200 OK`), `/login/`, `/register/`, `/static/images/logo.svg`, and custom `404` page on invalid routes (`/nonexistent-pd4-check-404/` → `404` with zero debug tracebacks).
+   - Verified Supabase PostgreSQL persistence and Django Admin (`/admin/`) access using `instructor_user`.
 
 ---
 
 ## 🛠️ Technology Stack
-- **Backend & Web Framework:** Python 3.12+ / Django 6.x
-- **Frontend & Templates:** Django Server-Side Templates, Tailwind CSS (Electric Crimson & Obsidian Dark Theme)
-- **Data Visualizations:** Chart.js (Practice trend line charts, focus area distribution doughnuts)
-- **Audio Processing:** Client-Side Web Audio API (Autocorrelation Tuner, Lookahead Metronome, Pluck Synthesis)
-- **Database:** PostgreSQL / Supabase (`psycopg3`, `dj-database-url`) with local SQLite fallback for development
-- **Security & Static Files:** Django Built-in Authentication, CSRF Protection, WhiteNoise
+- **Backend & Production Server:** Python 3.12+ / Django 6.1.2 / Gunicorn 23.0.0
+- **Database:** Supabase Managed PostgreSQL 17.11 (`psycopg3`, `dj-database-url`) with offline SQLite fallback for local dev/tests
+- **Frontend & Visualizations:** Django Server-Side Templates, Tailwind CSS (Electric Crimson & Obsidian theme), Chart.js 4
+- **Audio DSP:** Client-Side Web Audio API (Autocorrelation Tuner, Lookahead Metronome, Pluck Synthesis)
+- **Static Delivery & Hosting:** WhiteNoise 6.9.0, Render Web Service (HTTPS)
 
 ---
 
-## 💻 Local Setup & Execution Guide
+## 💻 Local Setup & Automated Tests
 
-### Prerequisites
-- Python 3.12+ installed
-- Git installed
-
-### 1. Clone & Set Up Virtual Environment
 ```powershell
-# Clone the repository
+# 1. Clone & activate virtual environment
 git clone https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7.git
 cd FretMate-Dacumos-BrixelJay-G7
-
-# Create and activate virtual environment
 python -m venv venv
 .\venv\Scripts\activate
-```
 
-### 2. Install Dependencies
-```powershell
+# 2. Install dependencies & configure .env
 pip install -r requirements.txt
-```
-
-### 3. Environment Configuration
-Copy the `.env.example` file to `.env`:
-```powershell
 Copy-Item .env.example .env
-```
-*(Leave `DATABASE_URL` empty to run on the local SQLite development database, or provide your Supabase PostgreSQL connection string for production).*
 
-### 4. Run Migrations & Seed Data
-```powershell
+# 3. Migrate, seed data & verify automated tests (45 tests)
 python manage.py migrate
 python manage.py seed_data
-```
-
-### 5. Run Automated Tests (PD3 Hardening Suite)
-Run the full Django test suite (`dashboard/tests.py`) to verify validation rules, role-based access control, cross-user data isolation, CSRF/POST-only enforcement, database constraints, custom 404/500 pages, and guest account cleanup:
-```powershell
-.\venv\Scripts\activate
 python manage.py test
-```
-For verbose per-test output:
-```powershell
-python manage.py test -v 2
-```
-*Expected: 43 of 43 tests pass successfully (`Ran 43 tests ... OK`).*
 
-### 6. Start Development Server
-```powershell
+# 4. Run locally
 python manage.py runserver
 ```
-Visit: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
 
 ---
 
 ## 🌿 GitHub Branching Strategy
+- `main`: Production deployment branch (auto-deploys to Render; no direct commits).
+- `develop`: Integration branch.
+- Work branches (`feature/*`, `fix/*`, `hardening/*`, `test/*`, `deploy/*`, `docs/*`) are branched from `develop`, merged via Pull Requests into `develop`, then released via Pull Request into `main` (all merged branches preserved).
 
-In strict accordance with academic specifications:
-- `main`: Stable release branch. Direct commits prohibited.
-- `develop`: Integration branch created from `main`.
-- `feature/<name>`, `fix/<issue>`, `hardening/<area>`, `test/<area>`: Dedicated work branches created from `develop` and merged via Pull Requests. Merged branches are preserved.
-
-| Branch Name | Base Branch | Target Branch | Pull Request / Objective |
-| :--- | :--- | :--- | :--- |
-| `feature/practice-session-crud` | `develop` | `develop` | Practice Session Update and Delete (Full CRUD), modal UI, AJAX responses, and test suite. |
-| `feature/pd2-docs-and-report` | `develop` | `develop` | Initial PD2 completion report PDF in `docs/` and README documentation. |
-| `feature/guest-account-upgrade` | `develop` | `develop` | Allow guest accounts to register and migrate guest practice sessions & chord mastery. |
-| `feature/simplify-registration-form` | `develop` | `develop` | Streamlined registration form and username fallbacks across views/templates. |
-| `feature/fix-fretboard-hover` | `develop` | `develop` | Fix SVG fretboard note hover stability with crimson glow & pluck feedback. |
-| `feature/role-first-signin` | `develop` | `develop` | Two-step Student / Instructor Sign In with backend role-match verification. |
-| `feature/fretmate-brand-logo` | `develop` | `develop` | Minimalist guitar-pick FretMate SVG logo & favicon across all layouts. |
-| `feature/pd2-test-accounts-and-docs` | `develop` | `develop` | **PR #1:** Seed official evaluation test accounts (`guitarist_user` / `instructor_user`) and update README. |
-| `feature/pd2-completion-report-final` | `develop` | `develop` | **PR #2/#3:** Official PD2 completion report PDF (matching course template with screenshots & PR links). |
-| `develop` | `main` | `main` | **PR #4:** Final Project Development 2 increment release into production `main`. |
-| `fix/iss-02-guest-cleanup-and-config` | `develop` | `develop` | **PR #5 (PD3):** Resolve PD2 ISS-01/ISS-02, harden `.env`/Supabase pooler settings, and add custom 404/500/403 pages. |
-| `hardening/validation-and-data-integrity` | `develop` | `develop` | **PR #6 (PD3):** Server-side validation, 1,440-min daily cap, DB `CheckConstraint`/`UniqueConstraint`/`PROTECT`, `transaction.atomic()`, XSS-safe logger UI. |
-| `hardening/access-control-and-security` | `develop` | `develop` | **PR #7 (PD3):** View-level `@role_required`, POST-only logout + guest cleanup, PRG, CSV formula sanitization, and `json_script` replacing `|safe`. |
-| `test/pd3-hardening-tests` | `develop` | `develop` | **PR #8 (PD3):** Automated PD3 hardening test suite (43 tests), README test guide, and PD3 Hardening Report PDF. |
+| Phase | Key Branches & Pull Requests |
+| :--- | :--- |
+| **PD2** | `feature/practice-session-crud`, `feature/pd2-test-accounts-and-docs` (PR #1/#2), `feature/pd2-completion-report-final` (PR #3), Release PR #4. |
+| **PD3** | `fix/iss-02-guest-cleanup-and-config` (PR #5), `hardening/validation-and-data-integrity` (PR #6), `hardening/access-control-and-security` (PR #7), `test/pd3-hardening-tests` (PR #8), `docs/pd3-hardening-report` (PR #9), Release PR #10. |
+| **PD4** | `deploy/production-settings` (PR #11 → `develop`, PR #12 → `main`), `deploy/final-srs-and-docs` (PR #13 → `develop`, PR #14 → `main`). |
 
 ---
 
 ## 📂 Project Structure
 ```text
 FretMate/
-│
-├── dashboard/                     # Main application
-│   ├── models.py                  # UserProfile, Chord, Tab, PracticeSession, UserChordProgress
-│   ├── views.py                   # Role dashboards, auth flows, CRUD endpoints, CSV export
-│   ├── forms.py                   # RegistrationForm, UserProfileUpdateForm, PracticeSessionForm
-│   ├── error_views.py             # Custom 404, 500, and 403 handlers
-│   ├── urls.py                    # Application routing
-│   ├── admin.py                   # Model registration with filters
-│   └── tests.py                   # 43 automated unit & hardening tests (100% pass)
-│
-├── docs/                          # Course deliverables
-│   ├── FretMate-Dacumos-BrixelJay-G7-PD3.pdf # Official PD3 Hardening Report PDF
-│   ├── PD3_Report.md              # Markdown source of PD3 Hardening Report
-│   ├── FretMate-Dacumos-BrixelJay-G7-PD2.pdf # Official PD2 completion report PDF
-│   └── PD2_Report.md              # Markdown version of PD2 report
-│
-├── fretmate_project/              # Core project configuration
-│   ├── settings.py                # Database pooler, auth settings, WhiteNoise
-│   └── urls.py                    # Root URL dispatcher
-│
-├── templates/                     # Django templates (Electric Crimson & Obsidian theme)
-│   ├── base.html                  # Main responsive layout, guest banner, navigation
-│   ├── landing.html               # High-conversion hero with studio photography
-│   ├── dashboard_guitarist.html   # Student / Guitarist portal & 7-day Chart.js analytics
-│   ├── dashboard_instructor.html  # Teacher / Instructor portal & student roster
-│   ├── instructor_student_detail.html # Student progress drill-down
-│   ├── profile.html               # User profile view and edit
-│   ├── library.html               # 15-fret interactive SVG fretboard & chord explorer
-│   ├── logger.html                # Practice logging interface with full CRUD modals & timer
-│   ├── songs.html                 # Song repertoire with real-time chord transposer HUD
-│   ├── tuner.html                 # Dedicated chromatic guitar tuner screen
-│   ├── metronome.html             # Dedicated digital metronome with time signatures
-│   └── registration/              # Role-first Login and Register pages
-│
-├── static/                        # Custom logo.svg, studio_bg.jpg, Web Audio JS (tuner.js, metronome.js)
-├── requirements.txt               # Locked project dependencies
-└── README.md                      # Project documentation
+├── dashboard/                     # Core app: models, views, forms, error_views, management commands, 45 tests
+├── docs/
+│   ├── FretMate-Dacumos-BrixelJay-G7-SRS.pdf  # Final SRS PDF (PD4)
+│   ├── FretMate-Dacumos-BrixelJay-G7-PD3.pdf  # PD3 Hardening Report PDF
+│   ├── FretMate-Dacumos-BrixelJay-G7-PD2.pdf  # PD2 Completion Report PDF
+│   ├── PD3_Report.md
+│   └── PD2_Report.md
+├── fretmate_project/              # Django settings (Render + Supabase + WhiteNoise + HTTPS), URLs, WSGI
+├── templates/                     # Responsive templates + custom 404.html, 500.html, 403.html
+├── static/                        # Custom logo.svg, studio_bg.jpg, tuner.js, metronome.js
+├── build.sh                       # Render build script (pip, collectstatic, migrate, seed_data)
+├── render.yaml                    # Render Blueprint configuration
+├── .python-version                # Pinned Python 3.12.8 runtime for Render
+├── requirements.txt               # Locked production dependencies
+└── README.md                      # Project & deployment documentation
 ```
 
 ---
 
-## 📜 Submission Details
-- **Repository:** `https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7`
-- **PD3 Report Document:** `docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf`
-- **PD3 Submission Form:** [https://forms.gle/gWaTzyixjsApoS2LA](https://forms.gle/gWaTzyixjsApoS2LA)
+## 📜 PD4 Submission Details
+- **Live Deployment Link:** https://fretmateim.onrender.com
+- **GitHub Repository:** https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7
+- **Final SRS Document:** `docs/FretMate-Dacumos-BrixelJay-G7-SRS.pdf`
+- **PD4 Submission Form:** https://forms.gle/ojY9HUsibAmR9fp29
