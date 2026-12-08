@@ -2,7 +2,7 @@
 
 **Live Deployed Application (HTTPS):** [https://fretmateim.onrender.com](https://fretmateim.onrender.com)  
 **Official GitHub Repository (Public):** [https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7](https://github.com/biji929/FretMate-Dacumos-BrixelJay-G7)  
-**Final SRS (PD4):** [`docs/FretMate-Dacumos-BrixelJay-G7-SRS.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-SRS.pdf)  
+**Final SRS/SDD (PD4):** [`docs/FretMate-Dacumos-BrixelJay-G7-SRS.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-SRS.pdf)  
 **PD3 Hardening Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD3.pdf)  
 **PD2 Completion Report:** [`docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf`](docs/FretMate-Dacumos-BrixelJay-G7-PD2.pdf)  
 
@@ -42,10 +42,10 @@
 ### Standard Features & Guitar Utilities
 - **Account & Auth (`/register/`, `/login/`, `/logout/`):** Structured Red & Black segmented auth UI with Show/Hide password eye toggles, two-step **Student / Instructor** role-first sign-in validation, guest progress migration, and POST-only logout with guest cleanup (`cleanup_guests`).
 - **Role-Based Dashboards (`/dashboard/guitarist/`, `/dashboard/instructor/`):** Chart.js 7-day trend & focus distribution, streaks, weekly goal progress, and read-only Instructor student drill-downs.
-- **Interactive Fretboard & Chord Library (`/library/`):** 58 chords across 12 keys, Diatonic Number System, 15-fret SVG neck with 9 scale modes and Web Audio pluck audio, plus Learning/Mastered tracking.
+- **Interactive 16-Fret Guitar Chords & Scale Explorer (`/library/`):** 58 database chords across 12 keys (Diatonic Number System), new **Guitar Chords (144)** 16-fret horizontal SVG neck (`Fretboard` ↔ `Diagrams` views, `Voicing 1/3` stepper, `All Neck Tones`, `Notes`/`Intervals`, Web Audio strumming & ear tuning), 15-fret Scale Explorer, and Learning/Mastered tracking.
 - **Song Repertoire (`/songs/`):** 26 songs with real-time semitone transposer, capo calculator, Stage Presenter HUD, and YouTube backing embeds.
 - **Chromatic Tuner & Metronome (`/tuner/`, `/metronome/`):** Client-side Web Audio API DSP utilities.
-- **User Profile (`/profile/`):** View/edit profile details, skill tier, and weekly practice goals; upper-right theme toggle & user dropdown menu.
+- **Role-Tailored Profile & Live Landing Telemetry (`/profile/`, `/`):** View/edit profile details (Guitar Skill Tier & Weekly Practice Target shown/editable for Students only; cleanly hidden and server-blocked for Instructors), live PostgreSQL telemetry bar on `/`, Light/Dark theme toggle, and user dropdown menu.
 
 ---
 
@@ -93,7 +93,7 @@ python -m venv venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 
-# 3. Migrate, seed data & verify automated tests (45 tests)
+# 3. Migrate, seed data & verify automated tests (47 tests)
 python manage.py migrate
 python manage.py seed_data
 python manage.py test
@@ -113,16 +113,16 @@ python manage.py runserver
 | :--- | :--- |
 | **PD2** | `feature/practice-session-crud`, `feature/pd2-test-accounts-and-docs` (PR #1/#2), `feature/pd2-completion-report-final` (PR #3), Release PR #4. |
 | **PD3** | `fix/iss-02-guest-cleanup-and-config` (PR #5), `hardening/validation-and-data-integrity` (PR #6), `hardening/access-control-and-security` (PR #7), `test/pd3-hardening-tests` (PR #8), `docs/pd3-hardening-report` (PR #9), Release PR #10. |
-| **PD4** | `deploy/production-settings` (PR #11 → `develop`, PR #12 → `main`), `deploy/final-srs-and-docs` (PR #13 → `develop`, PR #14 → `main`). |
+| **PD4** | `deploy/production-settings` (PR #11 → `develop`, PR #12 → `main`), `deploy/final-srs-and-docs` (PR #13 → `develop`, PR #14 → `main`), `feature/live-landing-and-profile-polish` (PR #15 → `develop`, PR #16 → `main`). |
 
 ---
 
 ## 📂 Project Structure
 ```text
 FretMate/
-├── dashboard/                     # Core app: models, views, forms, error_views, management commands, 45 tests
+├── dashboard/                     # Core app: models, views, forms, error_views, management commands, 47 tests
 ├── docs/
-│   ├── FretMate-Dacumos-BrixelJay-G7-SRS.pdf  # Final SRS PDF (PD4)
+│   ├── FretMate-Dacumos-BrixelJay-G7-SRS.pdf  # Final SRS/SDD PDF (PD4)
 │   ├── FretMate-Dacumos-BrixelJay-G7-PD3.pdf  # PD3 Hardening Report PDF
 │   ├── FretMate-Dacumos-BrixelJay-G7-PD2.pdf  # PD2 Completion Report PDF
 │   ├── PD3_Report.md
