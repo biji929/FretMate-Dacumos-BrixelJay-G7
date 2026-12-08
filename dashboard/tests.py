@@ -744,6 +744,67 @@ class PD3HardeningTests(TestCase):
         render_content = (base / 'render.yaml').read_text(encoding='utf-8')
         self.assertIn('gunicorn fretmate_project.wsgi:application', render_content)
 
+    def test_instructor_profile_hides_skill_level_and_practice_target(self):
+        # Instructor should NOT see or edit Guitar Skill Level or Weekly Practice Target
+        self.client.force_login(self.instructor)
+        res = self.client.get(reverse('profile'))
+        self.assertEqual(res.status_code, 200)
+        self.assertNotContains(res, 'Guitar Skill Level')
+        self.assertNotContains(res, 'Weekly Practice Target')
+        self.assertNotIn('skill_level', res.context['form'].fields)
+        self.assertNotIn('weekly_goal_minutes', res.context['form'].fields)
+
+        orig_skill = self.instructor.profile.skill_level
+        orig_goal = self.instructor.profile.weekly_goal_minutes
+        post_res = self.client.post(reverse('profile'), {
+            'first_name': 'Elena',
+            'last_name': 'Updated',
+            'email': self.instructor.email,
+            'contact_number': '+63 912 345 6789',
+            'bio': 'Updated instructor coaching bio',
+            'skill_level': 'Beginner',
+            'weekly_goal_minutes': '999',
+        })
+        self.assertEqual(post_res.status_code, 302)
+        self.instructor.refresh_from_db()
+        self.instructor.profile.refresh_from_db()
+        self.assertEqual(self.instructor.last_name, 'Updated')
+        self.assertEqual(self.instructor.profile.bio, 'Updated instructor coaching bio')
+        self.assertEqual(self.instructor.profile.skill_level, orig_skill)
+        self.assertEqual(self.instructor.profile.weekly_goal_minutes, orig_goal)
+
+        # Guitarist MUST still see and edit Guitar Skill Level and Weekly Practice Target
+        self.client.force_login(self.guitarist)
+        g_res = self.client.get(reverse('profile'))
+        self.assertEqual(g_res.status_code, 200)
+        self.assertContains(g_res, 'Guitar Skill Level')
+        self.assertContains(g_res, 'Weekly Practice Target')
+        self.assertIn('skill_level', g_res.context['form'].fields)
+        self.assertIn('weekly_goal_minutes', g_res.context['form'].fields)
+
+    def test_landing_page_telemetry_and_library_chord_explorer(self):
+        self.client.logout()
+        res = self.client.get(reverse('home'))
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('chord_count', res.context)
+        self.assertIn('song_count', res.context)
+        self.assertIn('total_practice_minutes', res.context)
+        self.assertIn('active_musicians', res.context)
+        self.assertContains(res, 'Chord Library')
+        self.assertContains(res, '16-Fret Chord Explorer')
+        self.assertNotContains(res, 'Try FretMate Live')
+        self.assertNotContains(res, 'id="horizontalFretboardSvg"')
+
+        # 16-Fret Guitar Chords Explorer lives inside authenticated Chord Library (/library/)
+        self.client.force_login(self.guitarist)
+        lib_res = self.client.get(reverse('library'))
+        self.assertEqual(lib_res.status_code, 200)
+        self.assertContains(lib_res, 'id="tabBtnChordExplorer"')
+        self.assertContains(lib_res, 'id="horizontalFretboardSvg"')
+        self.assertContains(lib_res, 'id="rootNoteMatrix"')
+        self.assertContains(lib_res, 'id="chordTypeMatrix"')
+        self.assertContains(lib_res, 'id="explorerDiagramsView"')
+
 
 
 
