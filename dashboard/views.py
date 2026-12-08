@@ -67,7 +67,17 @@ def role_required(allowed_roles):
 
 
 def home(request):
-    return render(request, 'landing.html')
+    chord_count = Chord.objects.count()
+    song_count = Tab.objects.count()
+    total_practice_minutes = PracticeSession.objects.aggregate(total=Sum('duration_minutes'))['total'] or 0
+    active_musicians = UserProfile.objects.exclude(user__username__startswith='guest_').count()
+
+    return render(request, 'landing.html', {
+        'chord_count': chord_count,
+        'song_count': song_count,
+        'total_practice_minutes': total_practice_minutes,
+        'active_musicians': active_musicians,
+    })
 
 
 @require_POST

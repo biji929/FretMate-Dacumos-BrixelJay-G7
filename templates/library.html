@@ -14,7 +14,11 @@
         <div class="flex flex-wrap rounded-xl bg-zinc-200 dark:bg-zinc-800 p-1 self-start md:self-auto shadow-inner gap-1">
             <button id="tabBtnKeys" class="px-4 py-2 text-sm font-bold rounded-lg bg-white dark:bg-zinc-900 text-rose-600 dark:text-rose-400 shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 5.25h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5m-16.5 4.5h16.5M6 3.75v16.5m4-16.5v16.5m4-16.5v16.5m4-16.5v16.5" /></svg>
-                Keys & Number System
+                Keys &amp; Number System
+            </button>
+            <button id="tabBtnChordExplorer" class="px-4 py-2 text-sm font-medium rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" /></svg>
+                Guitar Chords (144)
             </button>
             <button id="tabBtnFretboard" class="px-4 py-2 text-sm font-medium rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition flex items-center gap-1.5 cursor-pointer">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
@@ -144,6 +148,127 @@
                     </div>
                 </div>
                 {% endfor %}
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= 2. 16-FRET INTERACTIVE GUITAR CHORDS EXPLORER (144 CHORDS) ================= -->
+    <div id="chordExplorerSection" class="hidden space-y-5">
+        <div class="rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+            <div class="h-1 w-full bg-gradient-to-r from-rose-600 via-red-500 to-amber-500"></div>
+
+            <div class="p-5 sm:p-6 space-y-5">
+                <!-- Instrument Sub-Header: Toolbar | Chord Title & View Mode | Voicing Controls -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                    <!-- Left Utility Actions -->
+                    <div class="lg:col-span-4 flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
+                        <button type="button" id="btnStrumChord" aria-label="Strum chord"
+                                class="px-3.5 py-2 min-h-[44px] rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white text-xs font-bold shadow-md shadow-rose-600/25 inline-flex items-center gap-1.5 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/></svg>
+                            <span>Strum</span>
+                        </button>
+                        <button type="button" id="btnArpChord" aria-label="Arpeggiate chord"
+                                class="px-3 py-2 min-h-[44px] rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                            <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 9 10.5-3m0 6.553v3.75a2.25 2.25 0 0 1-1.632 2.163l-1.32.377a1.803 1.803 0 1 1-.99-3.467l2.31-.66a2.25 2.25 0 0 0 1.632-2.163Zm0 0V2.25L9 5.25v10.303"/></svg>
+                            <span>Arpeggio</span>
+                        </button>
+                        <button type="button" id="btnLabelMode" aria-label="Toggle dot labels between Notes and Intervals"
+                                class="px-3 py-2 min-h-[44px] rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501 48.172 48.172 0 0 0 3.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z"/></svg>
+                            <span id="labelModeText">Notes</span>
+                        </button>
+                    </div>
+
+                    <!-- Center: Active Chord Title + Fretboard / Diagrams Segmented Switcher -->
+                    <div class="lg:col-span-4 flex flex-col items-center gap-2">
+                        <div class="flex items-center gap-2">
+                            <h3 id="explorerChordTitle" class="text-xl sm:text-2xl font-extrabold text-zinc-900 dark:text-white tracking-tight">C Major</h3>
+                            <span id="explorerChordFormula" class="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/5 border border-zinc-200 dark:border-white/10 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">C · E · G</span>
+                        </div>
+                        <div class="inline-flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" role="group" aria-label="Chord display view">
+                            <button type="button" id="viewBtnFretboard"
+                                    class="px-4 py-1.5 min-h-[38px] rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs border border-zinc-200 dark:border-white/10 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                Fretboard
+                            </button>
+                            <button type="button" id="viewBtnDiagrams"
+                                    class="px-4 py-1.5 min-h-[38px] rounded-lg text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                Diagrams
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Voicing Prev / Next Stepper -->
+                    <div class="lg:col-span-4 flex items-center justify-center lg:justify-end gap-2">
+                        <div id="voicingStepper" class="inline-flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                            <button type="button" id="btnPrevVoicing" aria-label="Previous chord voicing"
+                                    class="w-9 h-9 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+                            </button>
+                            <span id="voicingCounter" class="px-2.5 text-xs font-bold text-zinc-700 dark:text-zinc-200 tabular-nums whitespace-nowrap">Voicing 1 / 3</span>
+                            <button type="button" id="btnNextVoicing" aria-label="Next chord voicing"
+                                    class="w-9 h-9 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW A: FULL-NECK HORIZONTAL 16-FRET INTERACTIVE SVG FRETBOARD -->
+                <div id="explorerFretboardView" class="space-y-2.5">
+                    <div class="w-full overflow-x-auto pb-2 rounded-2xl bg-zinc-950 border border-zinc-800 p-3 sm:p-4 shadow-inner">
+                        <div class="min-w-[780px]">
+                            <svg id="horizontalFretboardSvg" viewBox="0 0 940 220" width="940" height="220"
+                                 class="w-full h-auto select-none block"
+                                 role="img" aria-label="Interactive 16-fret horizontal guitar fretboard"></svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400 px-1">
+                        <p id="liveStringFeedback" class="font-medium text-zinc-700 dark:text-zinc-300">Click any fret on the neck to hear its note, or press Strum to play the chord.</p>
+                        <div class="flex items-center gap-3">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 inline-block"></span> Root</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Chord Tone</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW B: VERTICAL CHORD VOICING DIAGRAMS GRID -->
+                <div id="explorerDiagramsView" class="hidden">
+                    <div id="diagramsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+                </div>
+
+                <!-- CHORD PICKER MATRIX (12 Roots x 12 Chord Types + Voicing/All Tones Toggle) -->
+                <div class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-3">
+                    <p class="text-center text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+                        Choose a root note and a chord type to find voicings across all 16 frets
+                    </p>
+
+                    <div id="rootNoteMatrix" class="grid grid-cols-6 sm:grid-cols-12 gap-1.5" role="group" aria-label="Select root note"></div>
+                    <div id="chordTypeMatrix" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5" role="group" aria-label="Select chord type"></div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                        <div class="inline-flex items-center p-1 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800" role="group" aria-label="Fretboard display mode">
+                            <button type="button" id="modeBtnVoicing"
+                                    class="px-4 py-2 min-h-[40px] rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                Playable Voicing
+                            </button>
+                            <button type="button" id="modeBtnAllTones"
+                                    class="px-4 py-2 min-h-[40px] rounded-lg text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                All Neck Tones
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 flex-wrap justify-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mr-1">Tune by Ear:</span>
+                            <button type="button" data-ref-midi="40" data-ref-label="Low E2 (82 Hz)" class="ref-tune-btn px-2.5 py-1.5 min-h-[38px] min-w-[38px] rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">E</button>
+                            <button type="button" data-ref-midi="45" data-ref-label="A2 (110 Hz)" class="ref-tune-btn px-2.5 py-1.5 min-h-[38px] min-w-[38px] rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">A</button>
+                            <button type="button" data-ref-midi="50" data-ref-label="D3 (147 Hz)" class="ref-tune-btn px-2.5 py-1.5 min-h-[38px] min-w-[38px] rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">D</button>
+                            <button type="button" data-ref-midi="55" data-ref-label="G3 (196 Hz)" class="ref-tune-btn px-2.5 py-1.5 min-h-[38px] min-w-[38px] rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">G</button>
+                            <button type="button" data-ref-midi="59" data-ref-label="B3 (247 Hz)" class="ref-tune-btn px-2.5 py-1.5 min-h-[38px] min-w-[38px] rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">B</button>
+                            <button type="button" data-ref-midi="64" data-ref-label="High e4 (330 Hz)" class="ref-tune-btn px-2.5 py-1.5 min-h-[38px] min-w-[38px] rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 text-xs font-bold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">e</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -478,16 +603,19 @@
 
     // Tab Navigation Switcher Logic
     const tabBtnKeys = document.getElementById('tabBtnKeys');
+    const tabBtnChordExplorer = document.getElementById('tabBtnChordExplorer');
     const tabBtnFretboard = document.getElementById('tabBtnFretboard');
     const tabBtnAllChords = document.getElementById('tabBtnAllChords');
     const tabBtnTabs = document.getElementById('tabBtnTabs');
     const keysSection = document.getElementById('keysSection');
+    const chordExplorerSection = document.getElementById('chordExplorerSection');
     const fretboardSection = document.getElementById('fretboardSection');
     const allChordsSection = document.getElementById('allChordsSection');
     const tabsSection = document.getElementById('tabsSection');
 
     const allTabs = [
         { btn: tabBtnKeys, sec: keysSection },
+        { btn: tabBtnChordExplorer, sec: chordExplorerSection },
         { btn: tabBtnFretboard, sec: fretboardSection },
         { btn: tabBtnAllChords, sec: allChordsSection },
         { btn: tabBtnTabs, sec: tabsSection }
@@ -507,9 +635,18 @@
     }
 
     if (tabBtnKeys) tabBtnKeys.addEventListener('click', () => setActiveTab(tabBtnKeys, keysSection));
+    if (tabBtnChordExplorer) tabBtnChordExplorer.addEventListener('click', () => setActiveTab(tabBtnChordExplorer, chordExplorerSection));
     if (tabBtnFretboard) tabBtnFretboard.addEventListener('click', () => setActiveTab(tabBtnFretboard, fretboardSection));
     if (tabBtnAllChords) tabBtnAllChords.addEventListener('click', () => setActiveTab(tabBtnAllChords, allChordsSection));
     if (tabBtnTabs) tabBtnTabs.addEventListener('click', () => setActiveTab(tabBtnTabs, tabsSection));
+
+    // Support deep linking via ?tab=chords or ?tab=fretboard
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    if (urlTab === 'chords' && tabBtnChordExplorer && chordExplorerSection) {
+        setActiveTab(tabBtnChordExplorer, chordExplorerSection);
+    } else if (urlTab === 'fretboard' && tabBtnFretboard && fretboardSection) {
+        setActiveTab(tabBtnFretboard, fretboardSection);
+    }
 
 
     /* =========================================================================
@@ -909,8 +1046,664 @@
         }
         return cookieValue;
     }
+
+    /* =========================================================================
+       16-FRET HORIZONTAL GUITAR CHORDS EXPLORER ENGINE (144 PLAYABLE CHORDS)
+       ========================================================================= */
+    (function () {
+        const hSvg = document.getElementById('horizontalFretboardSvg');
+        if (!hSvg) return;
+
+        let audioCtx = null;
+        function getAudio() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return null;
+                audioCtx = new Ctx();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        const OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64]; // low E2 -> high e4
+        const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'e'];
+        const CHROMATIC = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const INTERVAL_NAMES = {
+            0: '1', 1: 'b2', 2: '2', 3: 'b3', 4: '3', 5: '4',
+            6: 'b5', 7: '5', 8: '#5', 9: '6', 10: 'b7', 11: '7'
+        };
+
+        function midiToNote(midi) {
+            return CHROMATIC[midi % 12];
+        }
+
+        function pluckMidi(midi, delaySec = 0, durationSec = 1.45, volume = 0.23) {
+            const ctx = getAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime + delaySec;
+            const freq = 440 * Math.pow(2, (midi - 69) / 12);
+
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+            const subGain = ctx.createGain();
+
+            osc1.type = 'triangle';
+            osc2.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(freq, now);
+            osc2.frequency.setValueAtTime(freq * 2, now);
+            subGain.gain.setValueAtTime(0.18, now);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(Math.min(4800, freq * 7), now);
+            filter.frequency.exponentialRampToValueAtTime(Math.max(420, freq * 1.6), now + durationSec * 0.75);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+            osc1.connect(filter);
+            osc2.connect(subGain);
+            subGain.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + durationSec + 0.05);
+            osc2.stop(now + durationSec + 0.05);
+        }
+
+        function flashStringLine(strIdxLowToHigh, delayMs) {
+            setTimeout(() => {
+                const el = document.getElementById('h-string-' + strIdxLowToHigh);
+                if (!el) return;
+                el.classList.add('string-active');
+                setTimeout(() => el.classList.remove('string-active'), 360);
+            }, delayMs);
+        }
+
+        function createSvgEl(tag, attrs) {
+            const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+            Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+            return el;
+        }
+
+        const CHORD_TYPES = [
+            { id: 'Major',  label: 'Major',  suffix: '',      intervals: [0, 4, 7] },
+            { id: 'Minor',  label: 'Minor',  suffix: 'm',     intervals: [0, 3, 7] },
+            { id: '7',      label: '7',      suffix: '7',     intervals: [0, 4, 7, 10] },
+            { id: 'm7',     label: 'm7',     suffix: 'm7',    intervals: [0, 3, 7, 10] },
+            { id: 'maj7',   label: 'maj7',   suffix: 'maj7',  intervals: [0, 4, 7, 11] },
+            { id: 'sus4',   label: 'sus4',   suffix: 'sus4',  intervals: [0, 5, 7] },
+            { id: 'sus2',   label: 'sus2',   suffix: 'sus2',  intervals: [0, 2, 7] },
+            { id: '5',      label: '5',      suffix: '5',     intervals: [0, 7] },
+            { id: 'dim',    label: 'dim',    suffix: 'dim',   intervals: [0, 3, 6] },
+            { id: '7sus4',  label: '7sus4',  suffix: '7sus4', intervals: [0, 5, 7, 10] },
+            { id: 'dim7',   label: 'dim7',   suffix: 'dim7',  intervals: [0, 3, 6, 9] },
+            { id: 'add9',   label: 'add9',   suffix: 'add9',  intervals: [0, 2, 4, 7] },
+        ];
+
+        const OPEN_SHAPES = {
+            'C|Major': [-1, 3, 2, 0, 1, 0],  'D|Major': [-1, -1, 0, 2, 3, 2],
+            'E|Major': [0, 2, 2, 1, 0, 0],   'G|Major': [3, 2, 0, 0, 0, 3],
+            'A|Major': [-1, 0, 2, 2, 2, 0],  'A|Minor': [-1, 0, 2, 2, 1, 0],
+            'D|Minor': [-1, -1, 0, 2, 3, 1], 'E|Minor': [0, 2, 2, 0, 0, 0],
+            'C|7':     [-1, 3, 2, 3, 1, 0],  'D|7':     [-1, -1, 0, 2, 1, 2],
+            'E|7':     [0, 2, 0, 1, 0, 0],   'G|7':     [3, 2, 0, 0, 0, 1],
+            'A|7':     [-1, 0, 2, 0, 2, 0],  'B|7':     [-1, 2, 1, 2, 0, 2],
+            'A|m7':    [-1, 0, 2, 0, 1, 0],  'D|m7':    [-1, -1, 0, 2, 1, 1],
+            'E|m7':    [0, 2, 0, 0, 0, 0],   'C|maj7':  [-1, 3, 2, 0, 0, 0],
+            'D|maj7':  [-1, -1, 0, 2, 2, 2], 'E|maj7':  [0, 2, 1, 1, 0, 0],
+            'F|maj7':  [-1, -1, 3, 2, 1, 0], 'G|maj7':  [3, 2, 0, 0, 0, 2],
+            'A|maj7':  [-1, 0, 2, 1, 2, 0],  'A|sus4':  [-1, 0, 2, 2, 3, 0],
+            'D|sus4':  [-1, -1, 0, 2, 3, 3], 'E|sus4':  [0, 2, 2, 2, 0, 0],
+            'G|sus4':  [3, 3, 0, 0, 1, 3],   'C|sus4':  [-1, 3, 3, 0, 1, 1],
+            'A|sus2':  [-1, 0, 2, 2, 0, 0],  'D|sus2':  [-1, -1, 0, 2, 3, 0],
+            'C|sus2':  [-1, 3, 0, 0, 1, 3],  'G|sus2':  [3, 0, 0, 0, 3, 3],
+            'E|5':     [0, 2, 2, -1, -1, -1],'A|5':     [-1, 0, 2, 2, -1, -1],
+            'D|5':     [-1, -1, 0, 2, 3, -1],'A|7sus4': [-1, 0, 2, 0, 3, 0],
+            'D|7sus4': [-1, -1, 0, 2, 1, 3], 'E|7sus4': [0, 2, 0, 2, 0, 0],
+            'C|add9':  [-1, 3, 2, 0, 3, 0],  'G|add9':  [3, 2, 0, 2, 0, 3],
+            'E|add9':  [0, 2, 4, 1, 0, 0],   'D|add9':  [-1, 5, 4, 2, 3, 0],
+            'F|add9':  [-1, -1, 3, 2, 1, 3],
+        };
+
+        function shiftShape(baseShape, shift) {
+            return baseShape.map((f) => (f < 0 ? -1 : f + shift));
+        }
+
+        function getVoicings(rootIdx, typeId) {
+            const rootName = CHROMATIC[rootIdx];
+            const fE = (rootIdx - 4 + 12) % 12;
+            const fA = (rootIdx - 9 + 12) % 12;
+            const fD = (rootIdx - 2 + 12) % 12;
+
+            const candidates = [];
+            const openKey = rootName + '|' + typeId;
+            if (OPEN_SHAPES[openKey]) {
+                candidates.push({ label: 'Open Position', frets: OPEN_SHAPES[openKey] });
+            }
+
+            const E_TEMPLATES = {
+                'Major': [0, 2, 2, 1, 0, 0], 'Minor': [0, 2, 2, 0, 0, 0],
+                '7': [0, 2, 0, 1, 0, 0],     'm7': [0, 2, 0, 0, 0, 0],
+                'maj7': [0, -1, 1, 1, 0, -1],'sus4': [0, 2, 2, 2, 0, 0],
+                '5': [0, 2, 2, -1, -1, -1],  'dim': [0, 1, 2, 0, -1, -1],
+                '7sus4': [0, 2, 0, 2, 0, 0],
+            };
+            const A_TEMPLATES = {
+                'Major': [-1, 0, 2, 2, 2, 0], 'Minor': [-1, 0, 2, 2, 1, 0],
+                '7': [-1, 0, 2, 0, 2, 0],     'm7': [-1, 0, 2, 0, 1, 0],
+                'maj7': [-1, 0, 2, 1, 2, 0],  'sus4': [-1, 0, 2, 2, 3, 0],
+                'sus2': [-1, 0, 2, 2, 0, 0],  '5': [-1, 0, 2, 2, -1, -1],
+                'dim': [-1, 0, 1, 2, 1, -1],  '7sus4': [-1, 0, 2, 0, 3, 0],
+                'dim7': [-1, 0, 1, 2, 1, 2],
+            };
+            const D_TEMPLATES = {
+                'Major': [-1, -1, 0, 2, 3, 2], 'Minor': [-1, -1, 0, 2, 3, 1],
+                '7': [-1, -1, 0, 2, 1, 2],     'm7': [-1, -1, 0, 2, 1, 1],
+                'maj7': [-1, -1, 0, 2, 2, 2],  'sus4': [-1, -1, 0, 2, 3, 3],
+                'sus2': [-1, -1, 0, 2, 3, 0],  '5': [-1, -1, 0, 2, 3, -1],
+                'dim': [-1, -1, 0, 1, 3, 1],   '7sus4': [-1, -1, 0, 2, 1, 3],
+                'dim7': [-1, -1, 0, 1, 0, 1],  'add9': [-1, -1, 2, 1, 0, 2],
+            };
+
+            if (E_TEMPLATES[typeId]) {
+                const shiftE = (fE === 0 && OPEN_SHAPES[openKey]) ? 12 : fE;
+                if (shiftE <= 12) {
+                    candidates.push({
+                        label: shiftE === 0 ? 'Open E-Shape' : 'E-Shape (Fret ' + shiftE + ')',
+                        frets: shiftShape(E_TEMPLATES[typeId], shiftE)
+                    });
+                }
+            }
+            if (typeId === 'dim7') {
+                const shiftE = fE === 0 ? 12 : fE;
+                if (shiftE >= 1 && shiftE <= 13) {
+                    candidates.push({
+                        label: 'E-Root Dim7 (Fret ' + shiftE + ')',
+                        frets: [shiftE, -1, shiftE - 1, shiftE, shiftE - 1, -1]
+                    });
+                }
+            }
+            if (A_TEMPLATES[typeId]) {
+                const shiftA = (fA === 0 && OPEN_SHAPES[openKey]) ? 12 : fA;
+                if (shiftA <= 12) {
+                    candidates.push({
+                        label: shiftA === 0 ? 'Open A-Shape' : 'A-Shape (Fret ' + shiftA + ')',
+                        frets: shiftShape(A_TEMPLATES[typeId], shiftA)
+                    });
+                }
+            }
+            if (D_TEMPLATES[typeId]) {
+                if (typeId === 'add9') {
+                    const shiftAdd9 = fD >= 2 ? fD - 2 : fD + 10;
+                    if (shiftAdd9 <= 12) {
+                        candidates.push({
+                            label: 'D-Root Add9 (Fret ' + (shiftAdd9 + 2) + ')',
+                            frets: shiftShape(D_TEMPLATES[typeId], shiftAdd9)
+                        });
+                    }
+                    const fC = rootIdx % 12;
+                    if (fC >= 1 && fC <= 11) {
+                        candidates.push({
+                            label: 'A-Root Add9 (Fret ' + (fC + 3) + ')',
+                            frets: [-1, fC + 3, fC + 2, fC, fC + 3, -1]
+                        });
+                    }
+                } else {
+                    const shiftD = (fD === 0 && OPEN_SHAPES[openKey]) ? 12 : fD;
+                    if (shiftD <= 12) {
+                        candidates.push({
+                            label: shiftD === 0 ? 'Open D-Shape' : 'D-Shape (Fret ' + shiftD + ')',
+                            frets: shiftShape(D_TEMPLATES[typeId], shiftD)
+                        });
+                    }
+                }
+            }
+
+            const seen = new Set();
+            const unique = [];
+            candidates.forEach((v) => {
+                if (Math.max(...v.frets) > 16) return;
+                const key = v.frets.join(',');
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    unique.push(v);
+                }
+            });
+            return unique.slice(0, 3);
+        }
+
+        let selectedRootIdx = 0;
+        let selectedTypeId = 'Major';
+        let activeVoicingIdx = 0;
+        let explorerView = 'fretboard';
+        let fretboardScope = 'voicing';
+        let dotLabelMode = 'notes';
+
+        const titleEl = document.getElementById('explorerChordTitle');
+        const formulaEl = document.getElementById('explorerChordFormula');
+        const voicingCounterEl = document.getElementById('voicingCounter');
+        const voicingStepperEl = document.getElementById('voicingStepper');
+        const feedbackEl = document.getElementById('liveStringFeedback');
+        const rootMatrixEl = document.getElementById('rootNoteMatrix');
+        const typeMatrixEl = document.getElementById('chordTypeMatrix');
+        const diagramsGridEl = document.getElementById('diagramsGrid');
+        const fretboardViewEl = document.getElementById('explorerFretboardView');
+        const diagramsViewEl = document.getElementById('explorerDiagramsView');
+
+        function getActiveChordSpec() {
+            const typeObj = CHORD_TYPES.find((t) => t.id === selectedTypeId) || CHORD_TYPES[0];
+            const voicings = getVoicings(selectedRootIdx, selectedTypeId);
+            if (activeVoicingIdx >= voicings.length) activeVoicingIdx = 0;
+            return {
+                rootIdx: selectedRootIdx,
+                rootName: CHROMATIC[selectedRootIdx],
+                typeObj: typeObj,
+                displayName: CHROMATIC[selectedRootIdx] + (typeObj.id === 'Major' || typeObj.id === 'Minor' ? ' ' + typeObj.label : typeObj.suffix),
+                voicings: voicings,
+                voicing: voicings[activeVoicingIdx] || { label: 'Standard', frets: [-1, 3, 2, 0, 1, 0] },
+            };
+        }
+
+        function strumVoicing(frets, stepSec = 0.036, labelText = '') {
+            let dIdx = 0;
+            frets.forEach((fv, sLow) => {
+                if (fv >= 0) {
+                    const d = dIdx * stepSec;
+                    pluckMidi(OPEN_STRING_MIDI[sLow] + fv, d, 1.5, 0.2);
+                    flashStringLine(sLow, Math.round(d * 1000));
+                    dIdx += 1;
+                }
+            });
+            if (labelText) feedbackEl.textContent = labelText;
+        }
+
+        function renderHorizontalFretboard(spec) {
+            while (hSvg.firstChild) hSvg.removeChild(hSvg.firstChild);
+
+            const numFrets = 16, leftX = 58, fretW = 54, topY = 24, rowH = 29;
+            const neckTop = topY - 12, neckBottom = topY + rowH * 5 + 12, neckRight = leftX + numFrets * fretW;
+
+            hSvg.appendChild(createSvgEl('rect', {
+                x: leftX, y: neckTop, width: neckRight - leftX, height: neckBottom - neckTop,
+                rx: 4, fill: '#18181c', stroke: 'rgba(255,255,255,0.1)', 'stroke-width': 1
+            }));
+            hSvg.appendChild(createSvgEl('rect', {
+                x: leftX - 4, y: neckTop, width: 7, height: neckBottom - neckTop,
+                rx: 1.5, fill: '#e4e4e7'
+            }));
+
+            const singleDots = [3, 5, 7, 9, 15];
+            for (let f = 1; f <= numFrets; f++) {
+                const fx = leftX + f * fretW;
+                hSvg.appendChild(createSvgEl('line', {
+                    x1: fx, y1: neckTop, x2: fx, y2: neckBottom, stroke: '#52525b', 'stroke-width': 2
+                }));
+                const midX = fx - fretW / 2;
+                if (singleDots.includes(f)) {
+                    hSvg.appendChild(createSvgEl('circle', {
+                        cx: midX, cy: (neckTop + neckBottom) / 2, r: 5.5, fill: 'rgba(255,255,255,0.22)'
+                    }));
+                } else if (f === 12) {
+                    hSvg.appendChild(createSvgEl('circle', {
+                        cx: midX, cy: topY + rowH * 1.5, r: 5.5, fill: 'rgba(255,255,255,0.22)'
+                    }));
+                    hSvg.appendChild(createSvgEl('circle', {
+                        cx: midX, cy: topY + rowH * 3.5, r: 5.5, fill: 'rgba(255,255,255,0.22)'
+                    }));
+                }
+            }
+
+            for (let f = 0; f <= numFrets; f++) {
+                const cx = f === 0 ? leftX - 18 : leftX + (f - 0.5) * fretW;
+                const txt = createSvgEl('text', {
+                    x: cx, y: neckBottom + 20,
+                    fill: [3, 5, 7, 9, 12, 15].includes(f) ? '#e4e4e7' : '#71717a',
+                    'font-size': 11, 'font-weight': 700, 'text-anchor': 'middle'
+                });
+                txt.textContent = String(f);
+                hSvg.appendChild(txt);
+            }
+
+            const gauges = [1.1, 1.35, 1.65, 1.95, 2.3, 2.7];
+            for (let row = 0; row < 6; row++) {
+                const sLow = 5 - row;
+                const y = topY + row * rowH;
+
+                const sLbl = createSvgEl('text', {
+                    x: 16, y: y + 4, fill: '#a1a1aa', 'font-size': 12, 'font-weight': 800, 'text-anchor': 'middle'
+                });
+                sLbl.textContent = STRING_LABELS[sLow];
+                hSvg.appendChild(sLbl);
+
+                hSvg.appendChild(createSvgEl('line', {
+                    id: 'h-string-' + sLow,
+                    x1: 30, y1: y, x2: neckRight, y2: y,
+                    stroke: sLow <= 2 ? '#a1a1aa' : '#d4d4d8',
+                    'stroke-width': gauges[row],
+                    style: 'transition: stroke 150ms ease;'
+                }));
+
+                if (fretboardScope === 'voicing' && spec.voicing.frets[sLow] < 0) {
+                    const xMark = createSvgEl('text', {
+                        x: leftX - 18, y: y + 4.5, fill: '#71717a', 'font-size': 13, 'font-weight': 800, 'text-anchor': 'middle'
+                    });
+                    xMark.textContent = '×';
+                    hSvg.appendChild(xMark);
+                }
+
+                for (let f = 0; f <= numFrets; f++) {
+                    const cellX = f === 0 ? leftX - 30 : leftX + (f - 1) * fretW;
+                    const cellW = f === 0 ? 26 : fretW;
+                    const hit = createSvgEl('rect', {
+                        x: cellX, y: y - rowH / 2, width: cellW, height: rowH,
+                        fill: 'transparent', class: 'fret-hit', style: 'cursor: pointer;'
+                    });
+                    hit.addEventListener('click', () => {
+                        const midi = OPEN_STRING_MIDI[sLow] + f;
+                        const noteName = midiToNote(midi);
+                        const iv = (midi - spec.rootIdx + 120) % 12;
+                        pluckMidi(midi, 0, 1.45, 0.27);
+                        flashStringLine(sLow, 0);
+                        feedbackEl.textContent = 'String ' + STRING_LABELS[sLow] + ' · Fret ' + f + ' — Note ' + noteName + ' (Interval ' + INTERVAL_NAMES[iv] + ' vs ' + spec.rootName + ')';
+                    });
+                    hSvg.appendChild(hit);
+                }
+            }
+
+            const allowedSet = new Set(spec.typeObj.intervals);
+            for (let row = 0; row < 6; row++) {
+                const sLow = 5 - row;
+                const y = topY + row * rowH;
+
+                for (let f = 0; f <= numFrets; f++) {
+                    let showDot = false;
+                    if (fretboardScope === 'voicing') {
+                        showDot = spec.voicing.frets[sLow] === f;
+                    } else {
+                        const iv = (OPEN_STRING_MIDI[sLow] + f - spec.rootIdx + 120) % 12;
+                        showDot = allowedSet.has(iv);
+                    }
+                    if (!showDot) continue;
+
+                    const midi = OPEN_STRING_MIDI[sLow] + f;
+                    const noteName = midiToNote(midi);
+                    const iv = (midi - spec.rootIdx + 120) % 12;
+                    const isRoot = iv === 0;
+                    const cx = f === 0 ? leftX - 18 : leftX + (f - 0.5) * fretW;
+
+                    const g = createSvgEl('g', { style: 'cursor: pointer;' });
+                    g.appendChild(createSvgEl('circle', {
+                        cx: cx, cy: y, r: f === 0 ? 10 : 11.5,
+                        fill: isRoot ? '#e11d48' : '#f59e0b',
+                        stroke: isRoot ? '#fff' : '#18181b',
+                        'stroke-width': isRoot ? 1.8 : 1.4
+                    }));
+                    const dotTxt = createSvgEl('text', {
+                        x: cx, y: y + 3.8, fill: isRoot ? '#fff' : '#09090b',
+                        'font-size': 10, 'font-weight': 800, 'text-anchor': 'middle'
+                    });
+                    dotTxt.textContent = dotLabelMode === 'notes' ? noteName : INTERVAL_NAMES[iv];
+                    g.appendChild(dotTxt);
+
+                    g.addEventListener('click', () => {
+                        pluckMidi(midi, 0, 1.5, 0.28);
+                        flashStringLine(sLow, 0);
+                        feedbackEl.textContent = spec.displayName + ' · String ' + STRING_LABELS[sLow] + ' Fret ' + f + ' — ' + noteName + ' (' + (isRoot ? 'Root' : 'Interval ' + INTERVAL_NAMES[iv]) + ')';
+                    });
+                    hSvg.appendChild(g);
+                }
+            }
+        }
+
+        function buildMiniDiagramSvg(frets, rootIdx) {
+            const svg = createSvgEl('svg', { viewBox: '0 0 200 195', width: 200, height: 195, class: 'w-full max-w-[190px] h-auto mx-auto select-none' });
+            const positiveFrets = frets.filter((f) => f > 0);
+            const minPos = positiveFrets.length ? Math.min(...positiveFrets) : 1;
+            const maxPos = positiveFrets.length ? Math.max(...positiveFrets) : 4;
+            const baseFret = maxPos <= 4 ? 1 : minPos;
+
+            const left = 36, top = 34, colW = 26, rowH = 28, numFrets = 5;
+            const right = left + colW * 5, bottom = top + rowH * numFrets;
+
+            svg.appendChild(createSvgEl('rect', {
+                x: left - 4, y: top, width: (right - left) + 8, height: bottom - top,
+                rx: 4, fill: '#141418', stroke: 'rgba(255,255,255,0.08)', 'stroke-width': 1
+            }));
+            if (baseFret === 1) {
+                svg.appendChild(createSvgEl('rect', {
+                    x: left - 4, y: top - 3.5, width: (right - left) + 8, height: 5, rx: 1.5, fill: '#e4e4e7'
+                }));
+            } else {
+                const bf = createSvgEl('text', {
+                    x: left - 10, y: top + rowH * 0.65, fill: '#f43f5e',
+                    'font-size': 11, 'font-weight': 800, 'text-anchor': 'end'
+                });
+                bf.textContent = baseFret + 'fr';
+                svg.appendChild(bf);
+            }
+            for (let f = 1; f <= numFrets; f++) {
+                const y = top + f * rowH;
+                svg.appendChild(createSvgEl('line', {
+                    x1: left - 3, y1: y, x2: right + 3, y2: y, stroke: '#3f3f46', 'stroke-width': 1.2
+                }));
+            }
+            for (let s = 0; s < 6; s++) {
+                const x = left + s * colW;
+                svg.appendChild(createSvgEl('line', {
+                    x1: x, y1: top, x2: x, y2: bottom, stroke: '#71717a', 'stroke-width': 2.2 - s * 0.2
+                }));
+                const fv = frets[s];
+                const topMark = createSvgEl('text', {
+                    x: x, y: top - 11, fill: fv < 0 ? '#71717a' : (fv === 0 ? '#34d399' : 'transparent'),
+                    'font-size': 11, 'font-weight': 800, 'text-anchor': 'middle'
+                });
+                topMark.textContent = fv < 0 ? '×' : (fv === 0 ? 'O' : '');
+                svg.appendChild(topMark);
+
+                const bLbl = createSvgEl('text', {
+                    x: x, y: bottom + 14, fill: '#71717a', 'font-size': 9.5, 'font-weight': 700, 'text-anchor': 'middle'
+                });
+                bLbl.textContent = STRING_LABELS[s];
+                svg.appendChild(bLbl);
+
+                if (fv > 0) {
+                    const rel = fv - baseFret + 1;
+                    if (rel >= 1 && rel <= numFrets) {
+                        const midi = OPEN_STRING_MIDI[s] + fv;
+                        const isRoot = (midi - rootIdx + 120) % 12 === 0;
+                        const cy = top + (rel - 0.5) * rowH;
+                        svg.appendChild(createSvgEl('circle', {
+                            cx: x, cy: cy, r: 8.5,
+                            fill: isRoot ? '#e11d48' : '#f59e0b',
+                            stroke: isRoot ? '#fff' : '#18181b', 'stroke-width': 1.3
+                        }));
+                        const nt = createSvgEl('text', {
+                            x: x, y: cy + 3.2, fill: isRoot ? '#fff' : '#09090b',
+                            'font-size': 8.5, 'font-weight': 800, 'text-anchor': 'middle'
+                        });
+                        nt.textContent = dotLabelMode === 'notes' ? midiToNote(midi) : INTERVAL_NAMES[(midi - rootIdx + 120) % 12];
+                        svg.appendChild(nt);
+                    }
+                }
+            }
+            return svg;
+        }
+
+        function renderDiagramsGrid(spec) {
+            while (diagramsGridEl.firstChild) diagramsGridEl.removeChild(diagramsGridEl.firstChild);
+            spec.voicings.forEach((v, idx) => {
+                const isSelected = idx === activeVoicingIdx;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'p-4 rounded-2xl border text-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 ' + (
+                    isSelected
+                        ? 'bg-zinc-950 border-rose-500/60 shadow-lg shadow-rose-950/20'
+                        : 'bg-zinc-900 border-zinc-800 hover:border-rose-500/40'
+                );
+
+                const head = document.createElement('div');
+                head.className = 'flex items-center justify-between mb-2';
+                const nameEl = document.createElement('span');
+                nameEl.className = 'text-xs font-extrabold text-white';
+                nameEl.textContent = v.label;
+                const badge = document.createElement('span');
+                badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full ' + (isSelected ? 'bg-rose-600 text-white' : 'bg-white/10 text-zinc-300');
+                badge.textContent = 'Play';
+                head.appendChild(nameEl);
+                head.appendChild(badge);
+
+                card.appendChild(head);
+                card.appendChild(buildMiniDiagramSvg(v.frets, spec.rootIdx));
+
+                card.addEventListener('click', () => {
+                    activeVoicingIdx = idx;
+                    renderExplorer(false);
+                    strumVoicing(v.frets, 0.038, 'Strumming ' + spec.displayName + ' — ' + v.label);
+                });
+                diagramsGridEl.appendChild(card);
+            });
+        }
+
+        function renderExplorer(shouldStrum = false) {
+            const spec = getActiveChordSpec();
+            titleEl.textContent = spec.displayName;
+            const chordNoteNames = spec.typeObj.intervals.map((iv) => CHROMATIC[(spec.rootIdx + iv) % 12]);
+            formulaEl.textContent = chordNoteNames.join(' · ');
+            voicingCounterEl.textContent = 'Voicing ' + (activeVoicingIdx + 1) + ' / ' + spec.voicings.length;
+            voicingStepperEl.classList.toggle('opacity-40', fretboardScope === 'all' && explorerView === 'fretboard');
+
+            Array.from(rootMatrixEl.children).forEach((btn, i) => {
+                const sel = i === selectedRootIdx;
+                btn.className = sel
+                    ? 'py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 text-white border border-rose-500 shadow-md shadow-rose-600/25 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
+                    : 'py-2.5 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold bg-zinc-100 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 hover:border-rose-500/50 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+            });
+
+            Array.from(typeMatrixEl.children).forEach((btn, i) => {
+                const sel = CHORD_TYPES[i].id === selectedTypeId;
+                btn.className = sel
+                    ? 'py-2 min-h-[40px] rounded-xl text-xs font-extrabold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 border border-zinc-900 dark:border-white shadow-sm cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
+                    : 'py-2 min-h-[40px] rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 hover:border-rose-500/50 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+            });
+
+            fretboardViewEl.classList.toggle('hidden', explorerView !== 'fretboard');
+            diagramsViewEl.classList.toggle('hidden', explorerView !== 'diagrams');
+
+            if (explorerView === 'fretboard') {
+                renderHorizontalFretboard(spec);
+            } else {
+                renderDiagramsGrid(spec);
+            }
+
+            if (shouldStrum) {
+                strumVoicing(spec.voicing.frets, 0.036, 'Strumming ' + spec.displayName + ' (' + spec.voicing.label + ')');
+            }
+        }
+
+        CHROMATIC.forEach((note, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = note;
+            btn.addEventListener('click', () => {
+                selectedRootIdx = idx;
+                activeVoicingIdx = 0;
+                renderExplorer(true);
+            });
+            rootMatrixEl.appendChild(btn);
+        });
+
+        CHORD_TYPES.forEach((typeObj) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = typeObj.label;
+            btn.addEventListener('click', () => {
+                selectedTypeId = typeObj.id;
+                activeVoicingIdx = 0;
+                renderExplorer(true);
+            });
+            typeMatrixEl.appendChild(btn);
+        });
+
+        document.getElementById('btnStrumChord').addEventListener('click', () => {
+            const spec = getActiveChordSpec();
+            strumVoicing(spec.voicing.frets, 0.036, 'Strumming ' + spec.displayName + ' (' + spec.voicing.label + ')');
+        });
+        document.getElementById('btnArpChord').addEventListener('click', () => {
+            const spec = getActiveChordSpec();
+            strumVoicing(spec.voicing.frets, 0.14, 'Arpeggiating ' + spec.displayName + ' (' + spec.voicing.label + ')');
+        });
+        document.getElementById('btnLabelMode').addEventListener('click', () => {
+            dotLabelMode = dotLabelMode === 'notes' ? 'intervals' : 'notes';
+            document.getElementById('labelModeText').textContent = dotLabelMode === 'notes' ? 'Notes' : 'Intervals';
+            renderExplorer(false);
+        });
+        document.getElementById('btnPrevVoicing').addEventListener('click', () => {
+            const spec = getActiveChordSpec();
+            activeVoicingIdx = (activeVoicingIdx - 1 + spec.voicings.length) % spec.voicings.length;
+            fretboardScope = 'voicing';
+            syncScopeButtons();
+            renderExplorer(true);
+        });
+        document.getElementById('btnNextVoicing').addEventListener('click', () => {
+            const spec = getActiveChordSpec();
+            activeVoicingIdx = (activeVoicingIdx + 1) % spec.voicings.length;
+            fretboardScope = 'voicing';
+            syncScopeButtons();
+            renderExplorer(true);
+        });
+
+        const viewBtnFretboard = document.getElementById('viewBtnFretboard');
+        const viewBtnDiagrams = document.getElementById('viewBtnDiagrams');
+        function syncViewButtons() {
+            const isFret = explorerView === 'fretboard';
+            viewBtnFretboard.className = isFret
+                ? 'px-4 py-1.5 min-h-[38px] rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs border border-zinc-200 dark:border-white/10 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
+                : 'px-4 py-1.5 min-h-[38px] rounded-lg text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+            viewBtnDiagrams.className = !isFret
+                ? 'px-4 py-1.5 min-h-[38px] rounded-lg text-xs font-bold bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs border border-zinc-200 dark:border-white/10 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
+                : 'px-4 py-1.5 min-h-[38px] rounded-lg text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+        }
+        viewBtnFretboard.addEventListener('click', () => { explorerView = 'fretboard'; syncViewButtons(); renderExplorer(false); });
+        viewBtnDiagrams.addEventListener('click', () => { explorerView = 'diagrams'; syncViewButtons(); renderExplorer(false); });
+
+        const modeBtnVoicing = document.getElementById('modeBtnVoicing');
+        const modeBtnAllTones = document.getElementById('modeBtnAllTones');
+        function syncScopeButtons() {
+            const isV = fretboardScope === 'voicing';
+            modeBtnVoicing.className = isV
+                ? 'px-4 py-2 min-h-[40px] rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
+                : 'px-4 py-2 min-h-[40px] rounded-lg text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+            modeBtnAllTones.className = !isV
+                ? 'px-4 py-2 min-h-[40px] rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500'
+                : 'px-4 py-2 min-h-[40px] rounded-lg text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500';
+        }
+        modeBtnVoicing.addEventListener('click', () => { fretboardScope = 'voicing'; explorerView = 'fretboard'; syncViewButtons(); syncScopeButtons(); renderExplorer(false); });
+        modeBtnAllTones.addEventListener('click', () => { fretboardScope = 'all'; explorerView = 'fretboard'; syncViewButtons(); syncScopeButtons(); renderExplorer(false); });
+
+        document.querySelectorAll('.ref-tune-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const midi = parseInt(btn.dataset.refMidi, 10);
+                pluckMidi(midi, 0, 1.8, 0.28);
+                feedbackEl.textContent = 'Reference Tuning Pitch: ' + btn.dataset.refLabel;
+            });
+        });
+
+        renderExplorer(false);
+    })();
 </script>
 <style>
+    .string-active {
+        stroke: #f43f5e !important;
+        filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.95));
+    }
+    .fret-hit:hover {
+        fill: rgba(244, 63, 94, 0.14);
+    }
     .fret-note .note-dot {
         transition: filter 150ms ease, stroke 150ms ease, stroke-width 150ms ease;
     }

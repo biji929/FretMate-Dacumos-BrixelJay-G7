@@ -85,6 +85,8 @@ class UserProfileUpdateForm(forms.Form):
 
     def __init__(self, *args, user=None, **kwargs):
         self.user = user
+        profile = getattr(user, 'profile', None) if user else None
+        self.is_instructor = bool(profile and profile.is_instructor)
         initial = kwargs.get('initial', {})
         if user:
             initial.update({
@@ -92,19 +94,24 @@ class UserProfileUpdateForm(forms.Form):
                 'last_name': user.last_name,
                 'email': user.email,
             })
-            profile = getattr(user, 'profile', None)
             if profile:
                 initial.update({
                     'contact_number': profile.contact_number,
                     'bio': profile.bio,
-                    'skill_level': profile.skill_level,
-                    'weekly_goal_minutes': profile.weekly_goal_minutes,
                 })
+                if not self.is_instructor:
+                    initial.update({
+                        'skill_level': profile.skill_level,
+                        'weekly_goal_minutes': profile.weekly_goal_minutes,
+                    })
         kwargs['initial'] = initial
         super().__init__(*args, **kwargs)
+        if self.is_instructor:
+            self.fields.pop('skill_level', None)
+            self.fields.pop('weekly_goal_minutes', None)
         for field in self.fields.values():
             field.widget.attrs.update({
-                'class': 'w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg p-2.5 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm'
+                'class': 'w-full bg-white dark:bg-zinc-800 border border-gray-300 dark:border-zinc-700 rounded-lg p-2.5 text-gray-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-rose-500 text-base sm:text-sm'
             })
 
     def clean_first_name(self):
@@ -159,10 +166,11 @@ class UserProfileUpdateForm(forms.Form):
             profile, _ = UserProfile.objects.get_or_create(user=self.user)
             profile.contact_number = self.cleaned_data.get('contact_number', '').strip()
             profile.bio = self.cleaned_data.get('bio', '').strip()
-            if self.cleaned_data.get('skill_level'):
-                profile.skill_level = self.cleaned_data['skill_level']
-            if self.cleaned_data.get('weekly_goal_minutes') is not None:
-                profile.weekly_goal_minutes = self.cleaned_data['weekly_goal_minutes']
+            if not self.is_instructor:
+                if self.cleaned_data.get('skill_level'):
+                    profile.skill_level = self.cleaned_data['skill_level']
+                if self.cleaned_data.get('weekly_goal_minutes') is not None:
+                    profile.weekly_goal_minutes = self.cleaned_data['weekly_goal_minutes']
             profile.save()
         return self.user
 
